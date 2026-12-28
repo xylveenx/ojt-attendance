@@ -1,5 +1,5 @@
 // Turns the compiled book into letter-size pages with an open-book preview. Printing uses the same pages.
-let pages = [], at = 0, single = false, bar;
+let pages = [], at = 0, single = false, bar, zoomed = false;
 const el = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls || '', textContent: text || '' });
 
 export async function layout(book, titles) {
@@ -87,10 +87,12 @@ function controls(book, chapters) {
   };
   const where = el('span'); where.id = 'where';
   bar.append(jump, button('← Previous', () => turn(-1)), where, button('Next →', () => turn(1)),
-    button('Single page', () => { single = !single; show(book); }));
+    button('Single page', () => { single = !single; show(book); }),
+    button('🔍 Zoom in', function () { zoomed = !zoomed; this.textContent = zoomed ? '🔍 Fit page' : '🔍 Zoom in'; fit(book); }));
+  zoomed = false;
   book.after(bar);
   onkeydown = e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === 'ArrowLeft') turn(-1); if (e.key === 'ArrowRight') turn(1); };
-  onresize = () => fit(book);
+  onresize = () => { if (innerWidth < 800 && !single) { single = true; show(book); } else fit(book); };
 }
 function show(book) {
   if (!single && at > 0 && at % 2 === 0) at -= 1; // spreads are 1-2, 3-4, …
@@ -107,5 +109,15 @@ function show(book) {
   fit(book);
 }
 function fit(book) {
-  book.style.setProperty('--z', Math.min(1, (book.clientWidth - 32) / (single ? 816 : 1632)));
+  // fit the whole page on screen; "Zoom in" shows it large, with scrollbars
+  const room = Math.min(book.clientWidth, innerWidth) - 32;
+  const whole = Math.min(1, room / (single ? 816 : 1632), Math.max(360, innerHeight - 230) / 1056);
+  book.style.setProperty('--z', zoomed ? Math.min(1, Math.max(whole * 1.8, 0.85)) : whole);
 }
+
+document.head.append(el('style', '', `
+.ojt-app,.ojt-app main,#book,#highlights{min-width:0;max-width:100%}
+@media(min-width:1000px){.ojt-app:has(.ojt-nav){grid-template-columns:250px minmax(0,1fr)}}
+@media screen{#book.folio{overflow:auto;justify-content:safe center;max-height:calc(100svh - 160px);scrollbar-width:auto}
+#book.folio::-webkit-scrollbar{width:14px;height:14px}#book.folio::-webkit-scrollbar-thumb{background:#f3efe2aa;border-radius:9px}}
+@media(max-width:600px){#folioBar{padding:8px}#folioBar select,#folioBar #where{width:100%;text-align:center}#folioBar button{flex:1 1 30%}}`));
