@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>App check</title>
+<body style="font:16px system-ui;padding:16px"><h2>App check</h2><button id="clear">Clear saved copy and reload</button><ul id="out"></ul>
+<script type="module">
+const out = document.getElementById('out');
+const say = (ok, text) => { const li = document.createElement('li'); li.textContent = (ok ? '✅ ' : '❌ ') + text; li.style.color = ok ? '#1f6b3a' : '#a11d24'; out.append(li); };
+document.getElementById('clear').onclick = async () => {
+  for (const r of await navigator.serviceWorker?.getRegistrations?.() || []) await r.unregister();
+  for (const k of await window.caches?.keys() || []) await caches.delete(k);
+  location.reload();
+};
+say(!/FBAN|FBAV|Messenger|Instagram/i.test(navigator.userAgent), 'Opened in a normal browser (not Messenger)');
+const missing = [];
+for (const f of ['admin.html','book.html','css/app.css','css/style.css','index.html','instructor.html','js/admin.js','js/approval.js','js/auth.js','js/avatars.js','js/bell.js','js/biometrics.js','js/book.js','js/extra.js','js/flip.js','js/highlights.js','js/instructor.js','js/late.js','js/offline.js','js/photos.js','js/preview.js','js/records.js','js/security.js','js/shell.js','js/supabase-client.js','login.html','records.html','register.html','reset.html','student.html','sw.js']) {
+  try { const r = await fetch(f + '?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) missing.push(f); } catch { missing.push(f); }
+}
+say(!missing.length, missing.length ? 'Missing files: ' + missing.join(', ') : 'All files are uploaded');
+for (const f of ['supabase-client', 'auth', 'biometrics']) {
+  try { await import('./js/' + f + '.js?t=' + Date.now()); say(true, f + '.js runs'); }
+  catch (e) { say(false, f + '.js: ' + e.message); }
+}
+</script>
