@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coordinator dashboard | CTU San Fernando OJT</title>
+<meta name="description" content="OJT attendance, daily time record and journal for CTU San Fernando Extension Campus.">
+<meta name="theme-color" content="#6B1422">
+<meta property="og:title" content="Coordinator dashboard | CTU San Fernando OJT">
+<meta property="og:description" content="OJT attendance, daily time record and journal for CTU San Fernando Extension Campus.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body hidden>
+<header>
+  <div class="logo">Logo</div><!-- replace with <img src="assets/logo.png" width="52" alt="CTU logo"> -->
+  <h1>OJT Attendance System<small>Cebu Technological University, San Fernando Extension Campus</small></h1>
+</header>
+<nav class="row" style="justify-content:center;gap:18px;padding:12px;margin-bottom:34px;background:#fff"><a href="records.html#dtr">Time record</a><a href="records.html#journal">Journal</a><a href="records.html#weekly">Weekly</a><a href="records.html#meeting">Meetings</a><a href="records.html#eval">Evaluation</a></nav>
+<main class="wide">
+<div class="stats"><div class="card">Registered students<strong id="total">0</strong></div><div class="card">BIT-ET<strong id="count-BIT-ET">0</strong></div><div class="card">BIT-CT<strong id="count-BIT-CT">0</strong></div><div class="card">With biometrics<strong id="bio">0</strong></div></div>
+<label>Search by ID number or name<input type="search" id="search"></label>
+<div class="row">
+<button data-view="split" aria-pressed="true">Split view</button>
+<button data-view="BIT-ET" aria-pressed="false">BIT-ET only</button>
+<button data-view="BIT-CT" aria-pressed="false">BIT-CT only</button>
+<button class="alt" id="logout">Log out</button>
+</div>
+<p id="msg" role="alert"></p>
+<div id="rosters" data-show="split">
+<section class="card" data-major="BIT-ET"><h2>BIT-ET</h2><p>Bachelor of Industrial Technology Major in Electrical Technology</p>
+<table><thead><tr><th>ID Number</th><th>Full Name</th><th>Email</th><th>Biometrics</th><th>Date Registered</th></tr></thead><tbody id="rows-BIT-ET"></tbody></table></section>
+<section class="card" data-major="BIT-CT"><h2>BIT-CT</h2><p>Bachelor of Industrial Technology Major in Computer Technology</p>
+<table><thead><tr><th>ID Number</th><th>Full Name</th><th>Email</th><th>Biometrics</th><th>Date Registered</th></tr></thead><tbody id="rows-BIT-CT"></tbody></table></section>
+</div>
+</main>
+<script type="module" src="js/shell.js"></script>
+<script type="module">
+import './js/instructor.js';
+</script>
+<script type="module" src="js/late.js"></script>
+<script type="module" src="js/avatars.js"></script>
+</body>
+</html>

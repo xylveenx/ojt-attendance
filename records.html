@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OJT Records</title><link rel="stylesheet" href="css/style.css">
+<style>
+textarea{width:100%;font:inherit;padding:10px} [aria-current=true]{border-bottom:3px solid #f0b323} #print{display:none}
+.form{flex:1;min-width:0;font:8.5pt Calibri,Arial,sans-serif;color:#000} .form h3{text-align:center;margin:4px 0 0;font-size:13pt}
+.form .c{text-align:center} .form .r{text-align:right} .form p{margin:4px 0}
+.form .name{text-align:center;border-bottom:1px dashed #000;min-height:14pt;font-weight:700;text-transform:uppercase}
+.form table{width:100%;table-layout:fixed;border-collapse:collapse;border-block:2px solid #000;font-size:8pt}
+.form tbody tr:hover{background:none}
+.form th,.form td{border:0;border-left:1px solid #000;border-bottom:1px dashed #000;padding:0;height:4.4mm;text-align:center;background:none;white-space:normal}
+.form tr>:first-child{border-left:0} .form .total>*{border-top:2px solid #000}
+.form .sign{border-bottom:1px solid #000;height:9mm;margin-left:20%}
+@media print{ @page{size:portrait;margin:8mm} body{background:#fff;min-height:0} body>:not(#print){display:none!important} #print{display:flex;gap:12mm} }
+</style><link rel="stylesheet" href="css/app.css">
+</head>
+<body hidden>
+<header><div class="logo">Logo</div><h1>OJT Records<small>CTU San Fernando Extension Campus</small></h1></header>
+<nav class="row" style="justify-content:center;gap:18px;padding:12px;margin-bottom:34px;background:#fff"><a href="#dtr">Time record</a><a href="#journal">Journal</a><a href="#weekly">Weekly</a><a href="#meeting">Meetings</a><a href="#eval">Evaluation</a></nav>
+<main style="max-width:640px;margin-top:16px">
+<div class="card"><label class="boss">Student<select id="student"></select></label><label>Month<input type="month" id="month"></label>
+<p><a id="back">Back to portal</a></p><button class="alt" id="logout">Log out</button><p id="msg" role="alert"></p></div>
+<section id="dtrTab"><div class="card mine row" style="justify-content:space-between;align-items:center"><p id="status">Checking…</p><button id="timeBtn" data-in="1">Time in</button></div>
+<div class="card" style="overflow-x:auto"><h2>Daily time record</h2><table><thead><tr><th>Date</th><th>In (AM / PM)</th><th>Out (AM / PM)</th><th>Hours</th><th>Note and proof</th></tr></thead><tbody id="history"></tbody></table></div>
+<div class="card"><button class="full" id="printBtn">Print DTR</button><div id="preview"></div></div></section>
+<section id="journalTab"><form class="card mine" id="journalForm"><label>Date<input type="date" id="journalDay" required></label>
+<label>What did you do today?<textarea id="journalBody" rows="6" maxlength="5000" required></textarea></label><button>Save</button></form><div id="journalList"></div></section>
+<section id="weeklyTab"><div class="card"><label>Any date in the week<input type="date" id="weekPick"></label><button class="full" id="weekBtn">Print weekly summary</button></div><form class="card mine" id="weeklyForm"><label>Week starting<input type="date" id="weeklyDay" required></label>
+<label>Accomplishments this week<textarea id="weeklyBody" rows="6" maxlength="5000" required></textarea></label><button>Save</button></form><div id="weeklyList"></div></section>
+<section id="meetingTab"><form class="card boss" id="meetForm"><h2>Add a monthly meeting</h2><label>Date<input type="date" id="meetDay" required></label><label>Title<input id="meetTitle" required></label><label>Agenda or minutes<textarea id="meetNotes" rows="4"></textarea></label><button>Add meeting</button></form><div id="meetingList"></div></section>
+<section id="evalTab"><form class="card boss" id="evalForm"><h2>Monthly performance evaluation</h2><label>Rating<select id="rating"><option value="5">5 - Outstanding</option><option value="4">4 - Very satisfactory</option><option value="3">3 - Satisfactory</option><option value="2">2 - Fair</option><option value="1">1 - Poor</option></select></label><label>Remarks<textarea id="remarks" rows="4"></textarea></label><button>Save evaluation</button></form><div id="evalList"></div></section>
+<section id="profileTab" class="mine"><div class="card"><div id="cover" style="height:150px;border-radius:8px;background:#1877f2 center/cover"></div><img id="avatar" alt="Profile photo" width="96" height="96" style="border-radius:50%;object-fit:cover;margin-top:-48px;position:relative;background:#fff"><h2 id="pname"></h2><p id="pinfo"></p></div>
+<div class="card"><h2 id="name"></h2><dl><dt>ID number</dt><dd id="sid"></dd><dt>Major</dt><dd id="major"></dd><dt>Face</dt><dd id="faceState"></dd><dt>Passkey</dt><dd id="keyState"></dd></dl></div>
+<div class="card"><label class="choice"><input type="checkbox" id="consent"><span>I consent, under RA 10173, to storing a numeric face descriptor and/or a passkey public key. Face enrollment saves no photo, and no fingerprint scans are saved. Time in and time out selfies are saved as photos.</span></label>
+<button class="full" id="faceBtn">Enroll face</button><button class="full" id="keyBtn">Enroll fingerprint / passkey</button><p id="bioMsg" role="status"></p></div>
+<form class="card" id="profileForm"><label>Profile photo<input type="file" id="avatarFile" accept="image/*"></label><label>Cover photo<input type="file" id="coverFile" accept="image/*"></label><label>Nickname<input id="nickname" maxlength="30"></label><label>Bio<input id="bio" maxlength="160"></label><label>Deployed at<input id="company" maxlength="100"></label><label>Skills<input id="skills" maxlength="160"></label><label>Hobbies<input id="hobbies" maxlength="160"></label><button>Save profile</button></form></section>
+</main>
+<div id="print"></div><div id="wprint"></div>
+<script type="module" src="js/shell.js"></script>
+<script type="module" src="js/records.js"></script>
+<script type="module" src="js/extra.js"></script>
+<script type="module" src="js/security.js"></script>
+<script type="module" src="js/photos.js"></script>
+</body></html>

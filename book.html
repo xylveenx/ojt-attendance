@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OJT Book | CTU San Fernando OJT</title><link rel="stylesheet" href="css/style.css">
+<style>
+#book{background:#fff;color:#000;font:12pt/1.5 'Times New Roman',serif;border-radius:6px;padding:16px;overflow-x:auto}
+#book section{margin-bottom:28px}#book h1,#book h2{font-family:'Times New Roman',serif;text-align:center;text-transform:uppercase}
+#book h3{font-size:12pt;margin:14px 0 2px}#book p{margin:0 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}
+#book .center{text-align:center}#book .cover img{width:42mm;margin:12mm auto;display:block}
+#book table{width:100%;border-collapse:collapse}#book th,#book td{border:1px solid #000;padding:2px 6px;text-align:center;white-space:normal;position:static;background:none}
+#book .dtr{max-width:120mm;margin:0 auto;font-size:9pt;line-height:1.3}#book .dtr td,#book .dtr th{height:4mm;padding:0}
+#book .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:9pt;text-align:center}
+#book .photos figure{margin:0;break-inside:avoid}#book .photos img{width:100%}
+#book .entry{break-inside:avoid}#book .sign{margin-top:20mm;text-align:center}
+#book:empty{display:none}
+#book.folio{display:flex;justify-content:center;align-items:flex-start;padding:16px;border-radius:14px 14px 0 0;background:radial-gradient(circle at 30% 10%,#2b4a3d,#182d25 65%);overflow:hidden;line-height:1.5}
+#book .pg{display:none;position:relative;flex:none;width:816px;height:1056px;padding:96px 96px 96px 144px;background:#fdfbf5;box-shadow:0 30px 60px -20px #000c;zoom:var(--z,1)}
+#book .pg.on{display:block}
+#book.measuring .pg{display:block;position:absolute;left:-9999px;top:0;zoom:1}
+#book .pg.left{border-radius:8px 0 0 8px;background:linear-gradient(90deg,#fdfbf5 88%,#d9d3c4)}
+#book .pg.right{border-radius:0 8px 8px 0;background:linear-gradient(270deg,#fdfbf5 88%,#d9d3c4)}
+#book .pg.flip{animation:flip .35s ease-out}
+@keyframes flip{from{opacity:.3}}
+#book .body{position:relative;width:576px;height:864px;overflow:hidden}
+#book .body>*{margin-top:0}
+#book .num{position:absolute;left:0;right:0;bottom:44px;text-align:center;font-size:11pt}
+#book p.toc{display:flex;gap:6px;white-space:nowrap}#book .toc i{flex:1;border-bottom:1px dotted #000;margin-bottom:5px}
+#folioBar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;padding:12px;border-radius:0 0 14px 14px;background:#182d25;color:#f3efe2}
+#folioBar button,#folioBar select{width:auto;min-height:44px;margin:0;padding:0 14px;font:600 .95rem system-ui,sans-serif;color:#182d25;background:#f3efe2;border:0;border-radius:99px}
+@media(prefers-reduced-motion:reduce){#book .pg.flip{animation:none}}
+@page{size:letter;margin:0}
+@media print{html,body{background:#fff!important}
+.ojt-header,.ojt-nav,.tabbar,#tools,#folioBar,.sea,.boat{display:none!important}
+.ojt-app,.ojt-shell{display:block!important;min-height:0!important}.ojt-app main{max-width:none;padding:0;margin:0}
+#book.folio{display:block;padding:0;background:none;overflow:visible;border-radius:0}
+#book .pg{display:block!important;zoom:1!important;margin:0;box-shadow:none;background:#fff!important;border-radius:0;height:1055px;overflow:hidden;break-after:page;animation:none}
+#book .pg:last-child{break-after:auto}}
+</style></head>
+<body hidden><header></header>
+<main class="wide">
+<div class="card" id="tools">
+<h2>OJT compilation book</h2>
+<label id="pickBox" hidden>Student<select id="student"></select></label>
+<label>From<input type="date" id="from"></label><label>To<input type="date" id="to"></label>
+<label>Acknowledgment (optional)<textarea id="thanks" rows="3"></textarea></label>
+<label>Company or office background (optional)<textarea id="about" rows="3"></textarea></label>
+<label class="choice"><input type="checkbox" id="withPhotos">Include time in and time out photos</label>
+<button id="build">Prepare book</button> <button id="printBook" disabled>Print or save as PDF</button>
+<p id="msg" role="status"></p>
+</div>
+<div id="highlights" hidden></div>
+<div id="book"></div>
+</main>
+<script type="module" src="js/shell.js"></script>
+<script type="module" src="js/book.js"></script>
+<script type="module" src="js/highlights.js"></script>
+<script type="module" src="js/flip.js"></script>
+</body></html>

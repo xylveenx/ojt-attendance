@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reset | CTU San Fernando OJT</title><link rel="stylesheet" href="css/style.css"></head>
+<body><main style="max-width:420px;margin:40px auto;padding:0 14px"><form class="card" id="f"><h2>Set a new password</h2>
+<label>New password<input type="password" id="pw" minlength="8" required autocomplete="new-password"></label><button>Save password</button>
+<p id="msg" role="status"></p><a href="login.html">Go to login</a></form></main>
+<script type="module">
+import { supabase } from './js/supabase-client.js';
+const msg = document.getElementById('msg');
+document.getElementById('f').onsubmit = async e => {
+  e.preventDefault();
+  const { error } = await supabase.auth.updateUser({ password: document.getElementById('pw').value });
+  msg.textContent = error ? `Not saved: ${error.message}. Open the newest link in your email.` : 'Password saved.';
+  if (!error) await supabase.auth.signOut();
+};
+</script>
+</body></html>
