@@ -2,6 +2,7 @@
 import { supabase } from './supabase-client.js';
 import './offline.js';
 import './bell.js';
+import './approval.js';
 import { getProfile, logout } from './auth.js';
 
 if (location.hostname === '127.0.0.1') location.replace(location.href.replace('127.0.0.1', 'localhost'));
