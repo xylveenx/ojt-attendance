@@ -107,6 +107,12 @@ button.alt{background:#fff;color:#6b1422}
 @keyframes rock{from{transform:rotate(-4deg) translateY(0)}to{transform:rotate(4deg) translateY(8px)}}
 @media(prefers-reduced-motion:reduce){.boat{animation:none;left:6vw}.boat svg{animation:none}}
 </style>
+<style>
+/* Coordinators (Enroll face hidden) do not need the photo upload */
+#step2:has(> #faceBtn[hidden]) > label:has(#photoFile),
+#step2:has(> #faceBtn[hidden]) > #photoPreview,
+#step2:has(> #faceBtn[hidden]) > #photoPreview + p { display: none !important; }
+</style>
 </head>
 <body>
 <div class="boat" aria-hidden="true"><svg viewBox="0 0 160 140">
