@@ -5,24 +5,25 @@
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OJT Logbook | CTU San Fernando OJT</title>
-<meta name="description" content="OJT attendance, daily time record and journal for CTU San Fernando Extension Campus.">
+<title>OJT Logbook | CTU San Fernando - Extension Campus</title>
+<meta name="description" content="OJT attendance, daily time record and journal for CTU San Fernando - Extension Campus.">
 <meta name="theme-color" content="#6B1422">
-<meta property="og:title" content="OJT Logbook | CTU San Fernando OJT">
-<meta property="og:description" content="OJT attendance, daily time record and journal for CTU San Fernando Extension Campus.">
+<meta property="og:title" content="OJT Logbook | CTU San Fernando - Extension Campus">
+<meta property="og:description" content="OJT attendance, daily time record and journal for CTU San Fernando - Extension Campus.">
 <meta property="og:type" content="website">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;min-height:100vh;min-height:100svh;background:#faf6f0;color:#231917;font:16px/1.5 system-ui,'Segoe UI',sans-serif}
+body{margin:0;min-height:100vh;min-height:100svh;background:#faf6f0;color:#231917;font:16px/1.5 Inter,system-ui,sans-serif}
 header{display:flex;align-items:center;gap:14px;padding:12px 20px;background:linear-gradient(#741727,#5c101d);color:#fff8ef;border-bottom:4px solid #c7821a}
 header img{width:48px;height:48px;object-fit:contain}
-header h1{margin:0;font:700 1.25rem Georgia,serif}header p{margin:0;font-size:.85rem;opacity:.85}
+header h1{margin:0;font:700 1.25rem Inter,system-ui,sans-serif}header p{margin:0;font-size:.85rem;opacity:.85}
 main{margin:0 auto;padding:24px 14px}
 .card{padding:24px;background:#fff;border:1px solid #e2d5c5;border-top:6px solid #6b1422;border-radius:14px;box-shadow:0 10px 30px #3c1e0f1a}
 #tabs{display:flex;gap:4px;padding:4px;background:#f3ece2;border-radius:10px}
 #tabs button{flex:1;margin:0;border:0;background:none;color:#6b1422}
 #tabs button[aria-pressed=true]{background:#6b1422;color:#fff8ef}
-button{min-height:48px;margin-top:12px;padding:10px 16px;font:600 1rem system-ui,sans-serif;color:#fff8ef;background:#6b1422;border:1px solid #6b1422;border-radius:8px;cursor:pointer}
+button{min-height:48px;margin-top:12px;padding:10px 16px;font:600 1rem Inter,system-ui,sans-serif;color:#fff8ef;background:#6b1422;border:1px solid #6b1422;border-radius:8px;cursor:pointer}
 button:active{transform:scale(.98)}button:disabled{opacity:.55}
 .full{width:100%}
 label{display:block;margin-top:12px;font-weight:600}
@@ -36,6 +37,8 @@ dialog{width:min(94vw,420px);border:0;border-top:6px solid #6b1422;border-radius
 dialog button{width:100%}
 .cam{position:relative}.cam video{display:block;width:100%;transform:scaleX(-1)}
 .cam i{position:absolute;inset:8% 22%;border:3px dashed #c7821a;border-radius:50%}
+body{-webkit-text-size-adjust:100%;overflow-wrap:break-word}button,input,select,textarea{font-family:Inter,system-ui,sans-serif}
+@media(max-width:700px){body{padding-bottom:84px}input,select{font-size:16px}.clock{font-size:2rem}}
 </style>
 <style>
 .auth-logo{display:none}
@@ -43,7 +46,7 @@ main{max-width:980px;display:grid;gap:16px;align-content:center;grid-template-co
 .hero{position:relative;overflow:hidden;isolation:isolate;padding:28px;border-radius:14px;background:linear-gradient(150deg,#7d1a2c,#4a0d18);color:#fff8ef;border-bottom:5px solid #c7821a}
 .hero img{width:76px;height:76px;object-fit:contain}
 .hero h2{font-size:1.9rem;margin:14px 0 4px}
-.clock{font:700 2.4rem Georgia,serif;color:#ffd58a}
+.clock{font:700 2.4rem Inter,system-ui,sans-serif;color:#ffd58a}
 .hero ul{list-style:none;padding:0;margin:16px 0 0}
 .hero li{margin-top:8px;padding:10px 12px;border-radius:8px;background:#ffffff14;animation:up .6s both}
 .hero li:nth-child(2){animation-delay:.15s}.hero li:nth-child(3){animation-delay:.3s}
@@ -53,15 +56,6 @@ main>.card{align-self:stretch;margin:0;animation:up .5s both}
 @keyframes float{to{transform:translate(-24px,28px) scale(1.12)}}
 @media(max-width:700px){.hero{padding:18px}.hero ul{display:none}.hero h2{font-size:1.5rem}}
 @media(prefers-reduced-motion:reduce){.hero *,.card{animation:none!important}}
-</style>
-<style>
-.sea{position:fixed;left:0;right:0;bottom:0;height:42vh;z-index:-1;overflow:hidden;pointer-events:none}
-.sea svg{position:absolute;bottom:0;left:0;width:200%;animation:wave 18s linear infinite}
-.sea svg:nth-child(1){height:100%;fill:#c23a4b;opacity:.28}
-.sea svg:nth-child(2){height:78%;fill:#97182c;opacity:.45;animation-duration:12s;animation-direction:reverse}
-.sea svg:nth-child(3){height:52%;fill:#6b1422;opacity:.85;animation-duration:8s}
-@keyframes wave{to{transform:translateX(-50%)}}
-@media(prefers-reduced-motion:reduce){.sea svg{animation:none}}
 </style>
 <style>
 .or{display:flex;align-items:center;gap:10px;margin:22px 0 10px;color:#6b5c57;font-size:.9rem}
@@ -83,43 +77,26 @@ main>.card{display:flex;flex-direction:column;justify-content:center}
 #faq{width:min(94vw,480px);max-height:85vh;padding:20px;color:#231917;background:#faf6f0}
 #faq::backdrop{background:#140a08b3}
 #faq[open]{animation:pop .3s ease-out}
-#faq h2{margin:0 0 12px;font:700 1.25rem Georgia,serif;color:#6b1422}
+#faq h2{margin:0 0 12px;font:700 1.25rem Inter,system-ui,sans-serif;color:#6b1422}
 #faq details{margin-top:8px;padding:0 12px;background:#fff;border:1px solid #e2d5c5;border-radius:8px}
 #faq summary{padding:12px 0;font-weight:600;cursor:pointer}
 #faq p{margin:0 0 12px}
 </style>
 <style>
-main{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:100svh}
-main>.card.load{align-self:center;padding:28px 40px;text-align:center}
-.spin{width:44px;height:44px;margin:0 auto;border-radius:50%;border:5px solid #e2d5c5;border-top-color:#6b1422;animation:spin .9s linear infinite}
+.loading{position:fixed;right:max(20px,env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;margin:0;color:#fff;font-weight:700;font-size:1.25rem;text-shadow:0 1px 3px #000,0 0 12px #000a}
+.spin{width:26px;height:26px;border-radius:50%;border:4px solid #fff6;border-top-color:#fff;filter:drop-shadow(0 0 3px #000);animation:spin .9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-</style>
-<style>
-.boat{position:fixed;left:0;bottom:13vh;z-index:-1;width:clamp(90px,13vw,170px);pointer-events:none;animation:sail 30s linear infinite}
-.boat svg{display:block;width:100%;transform-origin:50% 90%;animation:rock 3s ease-in-out infinite alternate}
-@keyframes sail{from{transform:translateX(-110%)}to{transform:translateX(100vw)}}
-@keyframes rock{from{transform:rotate(-4deg) translateY(0)}to{transform:rotate(4deg) translateY(8px)}}
-@media(prefers-reduced-motion:reduce){.boat{animation:none;left:6vw}.boat svg{animation:none}}
+body{padding:0}
 </style>
 </head>
 <body>
-<div class="boat" aria-hidden="true"><svg viewBox="0 0 160 140">
-<path d="M78 8V104M45 30V104" stroke="#4a2b18" stroke-width="4"/>
-<path d="M80 8l26 7-26 9z" fill="#1d1517"/>
-<path d="M54 30q24 10 50 0q10 30 0 56q-26-10-50 0q10-28 0-56z" fill="#fff6e6" stroke="#c7821a" stroke-width="2"/>
-<path d="M18 46q14 6 27 0v42q-13-6-27 0q7-21 0-42z" fill="#f3e3c3"/>
-<circle cx="80" cy="52" r="10" fill="#1d1517"/><circle cx="76" cy="51" r="2.5" fill="#fff"/><circle cx="84" cy="51" r="2.5" fill="#fff"/>
-<path d="M68 66l24 12M92 66L68 78" stroke="#1d1517" stroke-width="4" stroke-linecap="round"/>
-<path d="M8 96h118l26-14-12 34q-6 14-24 14H44q-24 0-36-34z" fill="#6b3b1f"/>
-<path d="M16 108h122" stroke="#c7821a" stroke-width="4"/>
-<circle cx="50" cy="120" r="4" fill="#1d1517"/><circle cx="74" cy="120" r="4" fill="#1d1517"/><circle cx="98" cy="120" r="4" fill="#1d1517"/>
-</svg></div>
-<div class="sea" aria-hidden="true"><svg viewBox="0 0 2880 320" preserveAspectRatio="none"><path d="M0 80 C240 0 480 160 720 80 C960 0 1200 160 1440 80 C1680 0 1920 160 2160 80 C2400 0 2640 160 2880 80 V320 H0Z"/></svg><svg viewBox="0 0 2880 320" preserveAspectRatio="none"><path d="M0 80 C240 0 480 160 720 80 C960 0 1200 160 1440 80 C1680 0 1920 160 2160 80 C2400 0 2640 160 2880 80 V320 H0Z"/></svg><svg viewBox="0 0 2880 320" preserveAspectRatio="none"><path d="M0 80 C240 0 480 160 720 80 C960 0 1200 160 1440 80 C1680 0 1920 160 2160 80 C2400 0 2640 160 2880 80 V320 H0Z"/></svg></div>
-
-<main><div class="card load open"><div class="spin"></div><p id="msg">Loading…</p><a href="login.html">Go to login</a></div></main>
+<p class="loading" role="status"><span class="spin" aria-hidden="true"></span>Now loading…</p>
+<script type="module" src="js/doodles.js"></script>
+<script>setTimeout(() => location.replace('login.html'), 8000); // in case the connection stalls</script>
 <script type="module">
 import { getProfile, home } from './js/auth.js';
-const p = await getProfile().catch(() => null);
+// Wait at least 2 seconds so the scenery can be seen
+const [p] = await Promise.all([getProfile().catch(() => null), new Promise(done => setTimeout(done, 2000))]);
 location.replace(p ? home(p.role) : 'login.html');
 </script>
 </body>

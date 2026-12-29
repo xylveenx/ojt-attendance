@@ -5,7 +5,7 @@ export const MAJORS = {
   'BIT-ET': 'Bachelor of Industrial Technology Major in Electrical Technology',
   'BIT-CT': 'Bachelor of Industrial Technology Major in Computer Technology'
 };
-export const home = role => role === 'instructor' ? 'instructor.html' : 'student.html';
+export const home = role => ({ instructor: 'instructor.html', supervisor: 'supervisor.html' })[role] || 'student.html';
 
 export function say(text, ok = false) {
   const el = $('msg');

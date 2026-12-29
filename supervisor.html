@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="css/style.css"><title>Interns | CTU San Fernando - Extension Campus</title></head><body><main style="max-width:560px;margin:24px auto;padding:0 14px"><a id="toDash" class="ojt-btn ojt-btn-outline" style="display:inline-block;text-decoration:none" href="instructor.html" hidden>← Back to dashboard</a><h2 id="title">Interns</h2><p id="msg" role="alert"></p><div id="place"></div><div id="days"></div><button id="out">Log out</button></main>
+<script type="module">
+import { supabase } from './js/supabase-client.js';
+import { $, say, getProfile, logout } from './js/auth.js';
+import './js/doodles.js';
+const make = (tag, text = '', cls = '') => Object.assign(document.createElement(tag), { textContent: text, className: cls });
+const call = async (fn, args) => { const { data, error } = await supabase.rpc(fn, args); if (error) { say(error.message); throw error; } return data; };
+const me = await getProfile();
+if (!me) location.replace('login.html');
+else if (me.role === 'student') location.replace('student.html');
+const boss = me?.role === 'instructor';
+$('out').onclick = logout;
+$('toDash').hidden = !boss;
+$('out').className = 'ojt-btn ojt-btn-outline';
+$('title').textContent = boss ? 'Placements and flagged days' : 'My interns';
+
+async function load() {
+  if (boss) {
+    const all = await call('placement_list'), bosses = all.filter(p => p.role === 'supervisor');
+    $('place').replaceChildren(...all.filter(p => p.role === 'student').map(s => {
+      const card = make('label', s.name, 'card'), pick = make('select');
+      card.style.display = 'block';
+      pick.append(new Option('No supervisor', ''), ...bosses.map(b => new Option(b.name, b.id)));
+      pick.value = s.supervisor || '';
+      pick.onchange = async () => { await call('place_intern', { p_student: s.id, p_supervisor: pick.value || null }); say('Saved.', true); };
+      card.append(pick); return card;
+    }));
+  }
+  const rows = await call('intern_days');
+  $('days').replaceChildren(...rows.map(r => {
+    const card = make('div', '', 'card'), t = r.times;
+    card.append(make('b', `${r.name}, ${r.day}`),
+      make('p', `AM ${t.am_in || '--'} to ${t.am_out || '--'} · PM ${t.pm_in || '--'} to ${t.pm_out || '--'}`),
+      make('p', r.status ? `${r.status}${r.reason ? ': ' + r.reason : ''}` : 'Not yet reviewed'));
+    if (!boss) for (const [status, label] of [['approved', 'Approve'], ['flagged', 'Flag']]) {
+      const b = make('button', label);
+      b.onclick = async () => {
+        let reason = null;
+        if (status === 'flagged' && !(reason = prompt('Reason for flagging')?.trim())) return;
+        await call('review_day', { p_student: r.student, p_day: r.day, p_status: status, p_reason: reason });
+        load();
+      };
+      card.append(b, ' ');
+    }
+    return card;
+  }));
+  if (!rows.length && !boss) $('days').textContent = 'No attendance yet. Ask your coordinator to assign interns to you.';
+}
+if (me) load();
+</script></body></html>

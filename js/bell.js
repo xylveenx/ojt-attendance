@@ -16,13 +16,13 @@ getProfile().then(async me => {
   bell.append(count); actions.prepend(bell);
   document.head.append(el('style', `
 .fb-count{position:absolute;top:-6px;right:-6px;min-width:20px;padding:0 5px;border-radius:99px;background:#e41e3f;color:#fff;font-size:12px;line-height:20px}
-.fb-panel{position:fixed;top:68px;right:10px;z-index:50;width:min(370px,calc(100vw - 20px));max-height:calc(100svh - 150px);overflow-y:auto;padding:10px 8px;background:var(--color-surface,#fff);color:var(--color-text,#1c1e21);border:1px solid var(--color-border,#ddd);border-radius:12px;box-shadow:0 12px 32px #0004;font-family:system-ui,'Segoe UI',sans-serif;animation:fbin .18s ease-out}
-.fb-panel h2{margin:4px 8px 8px;font:700 24px system-ui,sans-serif}
+.fb-panel{position:fixed;top:68px;right:10px;z-index:50;width:min(370px,calc(100vw - 20px));max-height:calc(100svh - 150px);overflow-y:auto;padding:10px 8px;background:var(--color-surface,#fff);color:var(--color-text,#1c1e21);border:1px solid var(--color-border,#ddd);border-radius:12px;box-shadow:0 12px 32px #0004;font-family:Inter,system-ui,sans-serif;animation:fbin .18s ease-out}
+.fb-panel h2{margin:4px 8px 8px;font:700 24px Inter,system-ui,sans-serif}
 .fb-bar{display:flex;gap:6px;padding:0 8px 8px}
-.fb-bar button{min-height:36px;padding:0 14px;border:0;border-radius:99px;background:none;color:inherit;font:600 14px system-ui,sans-serif;cursor:pointer}
+.fb-bar button{min-height:36px;padding:0 14px;border:0;border-radius:99px;background:none;color:inherit;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
 .fb-bar button[aria-pressed=true]{background:#1877f226;color:#1877f2}
 .fb-bar .new{margin-left:auto;background:#1877f2;color:#fff}
-.fb-item{display:flex;align-items:center;gap:12px;width:100%;padding:8px;border:0;border-radius:10px;background:none;color:inherit;text-align:left;font:15px/1.35 system-ui,sans-serif;cursor:pointer}
+.fb-item{display:flex;align-items:center;gap:12px;width:100%;padding:8px;border:0;border-radius:10px;background:none;color:inherit;text-align:left;font:15px/1.35 Inter,system-ui,sans-serif;cursor:pointer}
 .fb-item:hover{background:var(--color-surface-alt,#f0f2f5)}
 .fb-icon{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#8b1c30,#520e19);font-size:24px}
 .fb-text{flex:1;min-width:0;overflow-wrap:anywhere}.fb-text small{display:block;margin-top:2px;color:var(--color-text-muted,#65676b)}

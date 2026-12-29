@@ -5,14 +5,14 @@ const ok = ({ data, error }) => { if (error) throw Object.assign(new Error(error
 const el = (tag, text, cls) => Object.assign(document.createElement(tag), { textContent: text ?? '', className: cls || '' });
 const when = t => t ? new Date(t).toLocaleString('en-PH', { timeZone: 'Asia/Manila' }) : 'Never';
 const button = (label, task) => { const b = el('button', label, 'alt'); b.onclick = () => guard(b, task); return b; };
-let users = [];
+let users = [], isOwner = false, myId;
 
 function drawUsers() {
   const q = $('find').value.trim().toLowerCase();
   $('users').replaceChildren(...users.filter(u => `${u.full_name} ${u.email} ${u.student_id} ${u.major}`.toLowerCase().includes(q)).map(u => {
     const card = el('div', '', 'card'), row = el('div', '', 'row');
     card.append(el('h2', u.full_name), el('p', u.email),
-      el('p', u.role === 'student' ? `Student · ${u.student_id} · ${u.major}` : 'Coordinator'),
+      el('p', u.role === 'student' ? `Student · ${u.student_id} · ${u.major}` : u.role === 'supervisor' ? 'Supervisor' : 'Coordinator'),
       el('p', `Signed up: ${when(u.created_at)}`), el('p', `Last login: ${when(u.last_login)}`));
     if (u.is_blocked) card.append(el('span', 'Blocked', 'badge'));
     row.append(button('Send password reset', async () => {
@@ -23,6 +23,11 @@ function drawUsers() {
     if (u.role === 'student') row.append(button('View', () => view(u)), button(u.is_blocked ? 'Unblock' : 'Block', async () => {
       if (!confirm(`${u.is_blocked ? 'Unblock' : 'Block'} ${u.full_name}?`)) return;
       ok(await supabase.rpc('set_blocked', { p_id: u.id, p_block: !u.is_blocked })); await load();
+    }));
+    if (isOwner && u.id !== myId) row.append(button('Remove account', async () => {
+      const typed = prompt(`This permanently deletes ${u.full_name} and their records. Type REMOVE to confirm.`);
+      if (typed?.trim() !== 'REMOVE') return;
+      ok(await supabase.rpc('remove_user', { p_id: u.id })); await load(); say('Account removed.', true);
     }));
     card.append(row); return card;
   }));
@@ -45,6 +50,8 @@ async function load() {
   const latest = t => supabase.from(t).select('*').order('at', { ascending: false }).limit(50);
   const [u, errors, audit, features] = (await Promise.all([supabase.rpc('admin_users'), latest('app_errors'), latest('audit_log'),
     supabase.from('features').select('*').order('name')])).map(ok);
+  isOwner = (await supabase.rpc('is_owner')).data === true;
+  myId = (await getProfile()).id;
   users = u; drawUsers();
   const name = id => users.find(x => x.id === id)?.full_name || 'Deleted user';
   $('errors').replaceChildren(...errors.map(e => el('p', `${when(e.at)} · ${name(e.user_id)} · ${e.page}: ${e.message}`)));
@@ -79,3 +86,19 @@ async function geofenceCard() {
   document.querySelector('main').insertBefore(card, $('msg').nextSibling);
 }
 if ((await getProfile())?.role === 'instructor') geofenceCard().catch(e => say(`Could not load the boundary: ${e.message}`));
+
+// Key generator, shown to the owner only. The database also refuses everyone else.
+async function keyCard() {
+  const { supabase } = await import('./supabase-client.js');
+  const { data: owner } = await supabase.rpc('is_owner');
+  if (!owner) return;
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = '<h2>Key generator</h2><p>Each key works once, for 24 hours.</p><select aria-label="Role"><option value="coordinator">OJT Coordinator</option><option value="supervisor">Supervisor</option></select> <button type="button">Generate key</button><p role="status" style="font:700 1.2rem Inter,system-ui,sans-serif;overflow-wrap:anywhere"></p>';
+  card.querySelector('button').onclick = async () => {
+    const { data, error } = await supabase.rpc('make_staff_key', { p_role: card.querySelector('select').value });
+    card.querySelector('[role=status]').textContent = error ? error.message : data;
+  };
+  document.querySelector('main').prepend(card);
+}
+if ((await getProfile())?.role === 'instructor') keyCard().catch(console.error);

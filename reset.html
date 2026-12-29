@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reset | CTU San Fernando OJT</title><link rel="stylesheet" href="css/style.css"></head>
+<title>Reset | CTU San Fernando - Extension Campus</title><link rel="stylesheet" href="css/style.css"></head>
 <body><main style="max-width:420px;margin:40px auto;padding:0 14px"><form class="card" id="f"><h2>Set a new password</h2>
 <label>New password<input type="password" id="pw" minlength="8" required autocomplete="new-password"></label><button>Save password</button>
 <p id="msg" role="status"></p><a href="login.html">Go to login</a></form></main>
@@ -14,4 +14,5 @@ document.getElementById('f').onsubmit = async e => {
   if (!error) await supabase.auth.signOut();
 };
 </script>
+<script type="module" src="js/doodles.js"></script>
 </body></html>

@@ -9,7 +9,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 
 const bar = document.createElement('div');
 bar.setAttribute('role', 'status');
-bar.style.cssText = 'position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:60;max-width:92vw;padding:8px 16px;border-radius:99px;font:600 14px system-ui;background:#fff3d6;color:#4a2b00;border:2px solid #c7821a';
+bar.style.cssText = 'position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:60;max-width:92vw;padding:8px 16px;border-radius:99px;font:600 14px Inter,system-ui,sans-serif;background:#fff3d6;color:#4a2b00;border:2px solid #c7821a';
 function status(note) {
   const n = queue().length;
   bar.textContent = note || (!navigator.onLine ? `📴 Offline. ${n} waiting to sync.` : n ? `⏳ ${n} waiting to sync…` : '');

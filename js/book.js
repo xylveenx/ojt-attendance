@@ -57,7 +57,7 @@ async function build() {
   $('book').replaceChildren(); $('book').className = ''; $('folioBar')?.remove();
 
   const seal = Object.assign(el('img'), { src: 'images/ctu-logo.webp', alt: 'CTU seal' });
-  section('', el('p', 'CEBU TECHNOLOGICAL UNIVERSITY\nSan Fernando Extension Campus', 'center'), seal,
+  section('', el('p', 'CEBU TECHNOLOGICAL UNIVERSITY\nSan Fernando - Extension Campus', 'center'), seal,
     el('h1', 'On-the-Job Training Compilation'), el('p', `\n${who.full_name}\n${who.student_id}\n${MAJORS[who.major]}\n${who.major}`, 'center'),
     el('p', `\n${info.company || ''}\n${dtr.length ? `${nice(dtr[0].day)} to ${nice(dtr.at(-1).day)}` : ''}`, 'center')).className = 'cover';
   const parts = [['Acknowledgment', $('thanks').value.trim()], ['Company Background', $('about').value.trim()]].filter(p => p[1]);

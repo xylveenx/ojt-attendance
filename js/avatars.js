@@ -8,7 +8,7 @@ function paint() {
     const src = photos.get(cell.textContent);
     if (!src || cell.querySelector('img')) continue;
     const img = Object.assign(document.createElement('img'), { src, alt: 'Student photo', width: 44, height: 44 });
-    img.style.cssText = 'border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px';
+    img.style.cssText = 'border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px;max-width:none';
     cell.prepend(img);
   }
 }

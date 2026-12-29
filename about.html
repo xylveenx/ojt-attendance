@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About us | CTU San Fernando - Extension Campus</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#1a1412;color:#f0e6da;font:16px/1.5 Inter,system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px}
+a{color:#eba9b2;font-weight:600}
+.box{padding:20px;background:#251d1a;border-radius:14px}
+.top{display:flex;gap:14px;align-items:flex-start}.top div{flex:1}.top img{width:88px;height:88px;object-fit:contain}
+h1,h2,h3{margin:0 0 8px;line-height:1.2}
+.topic{margin:0;padding-left:12px;border-left:3px solid #eba9b2}
+h2{margin-top:20px;padding-top:14px;border-top:2px dashed #6b5c57}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.who:nth-child(5){grid-column:2}
+.who{padding:14px 8px;text-align:center;background:#30261f;border:1px solid #6b5c57;border-radius:10px}
+.who img,.who .none{width:96px;height:96px;margin:0 auto 10px;border-radius:50%;object-fit:cover;background:#fff}
+.who .none{display:grid;place-items:center;background:#493a31;font-size:2.2rem}
+.who b{display:block;font-size:.95rem}
+button,.pick{display:inline-block;margin:8px 3px 0;padding:8px 10px;font:600 .85rem Inter,system-ui,sans-serif;color:#fff8ef;background:#6b1422;border:0;border-radius:6px;cursor:pointer}
+.pick input{position:absolute;width:1px;height:1px;opacity:0}.pick:focus-within{outline:3px solid #c7821a}
+@media(max-width:560px){main{padding:8px}.box{padding:12px}.grid{gap:6px}.who{padding:8px 3px}
+.who img,.who .none{width:100%;max-width:72px;height:auto;aspect-ratio:1}.who b{font-size:.8125rem;overflow-wrap:anywhere}button,.pick{padding:6px 4px;font-size:.8125rem;min-height:40px}}
+</style>
+</head>
+<body>
+<main>
+<p><a href="login.html">← Back to login</a></p>
+<h1>About us</h1>
+<p>The team behind the OJT Logbook</p>
+<div class="box">
+  <div class="top"><div><p>Created by BIT-CT CTU-SF Students</p><h1>Group 4 Research</h1>
+    <p class="topic">Development of a Web-Based OJT/Internship Monitoring System with Real-Time Progress Tracking for BIT Students</p></div>
+    <img src="images/ctu-logo.webp" alt="CTU logo"></div>
+  <h2>Members</h2>
+  <p id="msg" role="status">Loading…</p>
+  <div class="grid" id="team"></div>
+</div>
+</main>
+<script type="module">
+import { supabase } from './js/supabase-client.js';
+const $ = id => document.getElementById(id);
+const make = (tag, props) => Object.assign(document.createElement(tag), props);
+let owner = false;
+
+async function save(id, photo) {
+  const { data, error } = await supabase.from('team').update({ photo }).eq('id', id).select('id');
+  if (error || !data.length) { $('msg').textContent = `Not saved: ${error?.message || 'owner only'}`; return; }
+  await load();
+}
+async function shrink(file) {
+  const pic = await createImageBitmap(file), side = Math.min(pic.width, pic.height);
+  const c = make('canvas', { width: 320, height: 320 });
+  c.getContext('2d').drawImage(pic, (pic.width - side) / 2, (pic.height - side) / 2, side, side, 0, 0, 320, 320);
+  return c.toDataURL('image/jpeg', 0.85);
+}
+async function load() {
+  const { data, error } = await supabase.from('team').select('*').order('id');
+  if (error) { $('msg').textContent = 'The team list could not be loaded.'; return; }
+  $('msg').textContent = owner ? 'As owner, you can add or change each photo.' : '';
+  // Display order: four on top, two centred below
+  const order = [1, 5, 3, 4, 2, 6];
+  data.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  $('team').replaceChildren(...data.map(m => {
+    const card = make('div', { className: 'who' });
+    card.append(m.photo ? make('img', { src: m.photo, alt: m.name }) : make('div', { className: 'none', textContent: '👤' }), make('b', { textContent: m.name }));
+    if (!owner) return card;
+    const pick = make('label', { className: 'pick', textContent: m.photo ? 'Change photo' : 'Upload photo' });
+    const input = make('input', { type: 'file', accept: 'image/*' });
+    input.onchange = async () => {
+      if (!input.files[0]) return;
+      try { $('msg').textContent = 'Saving…'; await save(m.id, await shrink(input.files[0])); }
+      catch { $('msg').textContent = 'That photo could not be read. Try a JPG or PNG.'; }
+    };
+    pick.append(input); card.append(pick);
+    if (m.photo) card.append(make('button', { type: 'button', textContent: 'Remove', onclick: () => { if (confirm(`Remove the photo of ${m.name}?`)) save(m.id, null); } }));
+    return card;
+  }));
+}
+owner = (await supabase.rpc('is_owner')).data === true;
+load();
+</script>
+</body>
+</html>

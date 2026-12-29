@@ -13,21 +13,21 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 let slides = [], at = 0;
 
 document.head.append(el('style', '', `
-@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:wght@600;700&family=IBM+Plex+Mono&family=Instrument+Serif&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
 #highlights{margin-bottom:16px;padding:20px 16px;border-radius:14px;background:radial-gradient(circle at 25% 0,#1f4a3c,#12291f 70%)}
 .spread{min-height:600px;grid-auto-rows:1fr;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));max-width:760px;margin:auto;box-shadow:0 30px 50px -20px #000c;border:3px solid #b9975b;border-radius:6px;overflow:hidden;animation:turn .4s ease-out}
 @keyframes turn{from{opacity:.2;transform:translateX(14px)}}
 .plate{padding:28px 24px;text-align:center;color:#f6e9d5;background:var(--plate);box-shadow:inset 0 0 0 8px var(--plate),inset 0 0 0 9px #f6e9d555,inset -24px 0 30px -18px #0009}
-.tag{font:13px 'IBM Plex Mono',monospace;letter-spacing:.2em;text-transform:uppercase}
-.big{font:400 clamp(56px,9vw,82px)/1.1 'Instrument Serif',serif;margin:6px 0}
-.ticket{margin:26px auto;max-width:220px;padding:14px 16px 20px;background:#efe0bd;color:#2a1d10;font:12px 'IBM Plex Mono',monospace;transform:rotate(-2.5deg);box-shadow:0 8px 16px #0006;clip-path:polygon(0 0,100% 0,100% 96%,94% 100%,88% 96%,82% 100%,76% 96%,70% 100%,64% 96%,58% 100%,52% 96%,46% 100%,40% 96%,34% 100%,28% 96%,22% 100%,16% 96%,10% 100%,4% 96%,0 100%)}
+.tag{font:14px Inter,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase}
+.big{font:400 clamp(56px,9vw,82px)/1.1 Inter,system-ui,sans-serif;margin:6px 0}
+.ticket{margin:26px auto;max-width:220px;padding:14px 16px 20px;background:#efe0bd;color:#2a1d10;font:14px Inter,system-ui,sans-serif;transform:rotate(-2.5deg);box-shadow:0 8px 16px #0006;clip-path:polygon(0 0,100% 0,100% 96%,94% 100%,88% 96%,82% 100%,76% 96%,70% 100%,64% 96%,58% 100%,52% 96%,46% 100%,40% 96%,34% 100%,28% 96%,22% 100%,16% 96%,10% 100%,4% 96%,0 100%)}
 .line{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed #8a755055;text-align:left}
-.dots{display:grid;grid-template-columns:74px 1fr 48px;gap:8px;align-items:center;margin-top:14px;font:12px 'IBM Plex Mono',monospace;text-align:left}
+.dots{display:grid;grid-template-columns:74px 1fr 48px;gap:8px;align-items:center;margin-top:14px;font:14px Inter,system-ui,sans-serif;text-align:left}
 .track{position:relative;height:1px;background:#f6e9d566}.track i{position:absolute;top:-4px;width:9px;height:9px;margin-left:-4px;border-radius:50%;background:#ffd58a}
 .cream{position:relative;padding:28px 26px;color:#14130f;background:linear-gradient(90deg,#ddd3bd,#f8f2e4 9%)}
 .cream .tag{color:#b3260f;max-width:70%}
-.ribbon{position:absolute;top:0;right:22px;width:34px;padding:14px 0 20px;text-align:center;color:#fff;font:13px 'IBM Plex Mono',monospace;background:#b3260f;clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
-.cream h3{margin:18px 0 10px;font:700 clamp(23px,4vw,31px)/1.15 'EB Garamond',Georgia,serif}
+.ribbon{position:absolute;top:0;right:22px;width:34px;padding:14px 0 20px;text-align:center;color:#fff;font:14px Inter,system-ui,sans-serif;background:#b3260f;clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+.cream h3{margin:18px 0 10px;font:700 clamp(23px,4vw,31px)/1.15 Inter,system-ui,sans-serif}
 .cream h3 em{font-style:normal;color:#b3260f;text-decoration:underline wavy 1px;text-underline-offset:6px}
 .cream .line{border-bottom:1px solid #00000026;font-size:.95rem}
 .turns{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:14px;color:#f3efe2}

@@ -35,7 +35,7 @@ const shell = el('div', 'ojt-shell'), app = el('div', 'ojt-app'), header = el('d
 const brand = el('a', 'ojt-header-brand'), words = el('div'), badge = el('img');
 brand.href = 'index.html'; brand.style.cssText = 'display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit';
 badge.src = 'images/doodle-badge.png'; badge.alt = ''; badge.width = badge.height = 46; badge.onerror = () => badge.remove();
-words.append(el('h1', 'disp', 'OJT Logbook'), el('p', '', 'Daily time record and on-the-job training, CTU San Fernando'));
+words.append(el('h1', 'disp', 'OJT Logbook'), el('p', '', 'Daily time record and on-the-job training, CTU San Fernando - Extension Campus'));
 brand.append(badge, words);
 const toggle = el('button', 'ojt-icon-btn');
 const theme = t => { shell.dataset.theme = document.documentElement.dataset.theme = t; toggle.textContent = t === 'dark' ? '☀' : '☾'; toggle.title = 'Light or dark mode'; toggle.setAttribute('aria-label', toggle.title); };
@@ -87,22 +87,8 @@ if (!signedOut) {
 }
 shell.append(app); document.body.prepend(shell);
 
-// Ocean background for the signed-in pages
-if (!signedOut) {
-  document.head.append(el('style', '', `.sea{position:fixed;left:0;right:0;bottom:0;height:28vh;z-index:-1;overflow:hidden;pointer-events:none}
-.sea svg{position:absolute;bottom:0;left:0;width:200%;animation:wave 18s linear infinite}
-.sea svg:nth-child(1){height:100%;fill:#c23a4b;opacity:.22}
-.sea svg:nth-child(2){height:78%;fill:#97182c;opacity:.35;animation-duration:12s;animation-direction:reverse}
-.sea svg:nth-child(3){height:52%;fill:#6b1422;opacity:.75;animation-duration:8s}
-.boat{position:fixed;left:0;bottom:8vh;z-index:-1;width:clamp(80px,10vw,140px);pointer-events:none;animation:sail 30s linear infinite}
-.boat svg{display:block;width:100%;transform-origin:50% 90%;animation:rock 3s ease-in-out infinite alternate}
-@keyframes wave{to{transform:translateX(-50%)}}
-@keyframes sail{from{transform:translateX(-110%)}to{transform:translateX(100vw)}}
-@keyframes rock{from{transform:rotate(-4deg)}to{transform:rotate(4deg) translateY(8px)}}
-@media(prefers-reduced-motion:reduce){.sea svg,.boat,.boat svg{animation:none}.boat{left:6vw}}
-@media print{.sea,.boat{display:none}}`));
-  shell.insertAdjacentHTML('beforeend', `<div class="boat" aria-hidden="true"><svg viewBox="0 0 160 140"><path d="M78 8V104M45 30V104" stroke="#4a2b18" stroke-width="4"/><path d="M80 8l26 7-26 9z" fill="#1d1517"/><path d="M54 30q24 10 50 0q10 30 0 56q-26-10-50 0q10-28 0-56z" fill="#fff6e6" stroke="#c7821a" stroke-width="2"/><path d="M18 46q14 6 27 0v42q-13-6-27 0q7-21 0-42z" fill="#f3e3c3"/><circle cx="80" cy="52" r="10" fill="#1d1517"/><circle cx="76" cy="51" r="2.5" fill="#fff"/><circle cx="84" cy="51" r="2.5" fill="#fff"/><path d="M68 66l24 12M92 66L68 78" stroke="#1d1517" stroke-width="4" stroke-linecap="round"/><path d="M8 96h118l26-14-12 34q-6 14-24 14H44q-24 0-36-34z" fill="#6b3b1f"/><path d="M16 108h122" stroke="#c7821a" stroke-width="4"/><circle cx="50" cy="120" r="4" fill="#1d1517"/><circle cx="74" cy="120" r="4" fill="#1d1517"/><circle cx="98" cy="120" r="4" fill="#1d1517"/></svg></div><div class="sea" aria-hidden="true"><svg viewBox="0 0 2880 320" preserveAspectRatio="none"><path d="M0 80 C240 0 480 160 720 80 C960 0 1200 160 1440 80 C1680 0 1920 160 2160 80 C2400 0 2640 160 2880 80 V320 H0Z"/></svg><svg viewBox="0 0 2880 320" preserveAspectRatio="none"><path d="M0 80 C240 0 480 160 720 80 C960 0 1200 160 1440 80 C1680 0 1920 160 2160 80 C2400 0 2640 160 2880 80 V320 H0Z"/></svg><svg viewBox="0 0 2880 320" preserveAspectRatio="none"><path d="M0 80 C240 0 480 160 720 80 C960 0 1200 160 1440 80 C1680 0 1920 160 2160 80 C2400 0 2640 160 2880 80 V320 H0Z"/></svg></div>`);
-}
+// Doodle background for the signed-in pages
+if (!signedOut) import('./doodles.js').catch(console.error);
 
 function dress() {
   const add = (q, ...c) => app.querySelectorAll(q).forEach(n => n.classList.add(...c));
@@ -123,7 +109,7 @@ async function home() {
   const box = el('div', 'ojt-main-content'), hi = el('p', 'disp', `Hi, ${extra?.nickname || me.full_name.split(' ')[0]}`), grid = el('div', 'home-grid');
   hi.style.cssText = 'font-size:30px;font-weight:700;margin:8px 0 2px';
   if (me.role === 'student') box.append(el('span', 'id-badge', `ID ${me.student_id}`), el('span', 'id-badge', me.major));
-  box.append(hi, el('p', '', 'Your on-the-job training record for CTU San Fernando.'));
+  box.append(hi, el('p', '', 'Your on-the-job training record for CTU San Fernando - Extension Campus.'));
   if (me.role === 'student') {
     const { data, error } = await supabase.from('dtr').select('am_in,am_out,pm_in,pm_out').eq('student', me.id);
     const min = t => +t.slice(0, 2) * 60 + +t.slice(3, 5);
