@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
 :root{--color-primary:#6B1422;--color-primary-hover:#520E19;--color-bg:#FAF6F0;--color-surface:#FFFFFF;--color-surface-alt:#F3ECE2;--color-border:#E2D5C5;--color-accent:#C7821A;--color-text:#231917;--color-text-muted:#6B5C57;--link:#6B1422;--head:linear-gradient(#741727,#5C101D);--on-primary:#FFF8EF;--ok:#1F6B3A;--bad:#A11D24;color-scheme:light;
 --ojt-bg:var(--color-bg);--ojt-accent:var(--color-primary)}
@@ -92,12 +93,6 @@ dialog::backdrop{background:#140a08bf}dialog button{width:100%}
 .ojt-header h1{font-size:1.05rem}
 .card>.ojt-btn,.card>button,form>button{width:100%}
 .card:has(#history){max-height:none}
-.card:has(#history) thead{display:none}
-.card:has(#history) :is(table,tbody,tr,td){display:block;width:100%}
-.card:has(#history) tr{margin-bottom:10px;border:1px solid var(--color-border);border-radius:8px}
-.card:has(#history) .ojt-table td{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;white-space:normal}
-#history td::before{font-weight:600;color:var(--color-text-muted)}
-#history td:nth-child(1)::before{content:'Date'}#history td:nth-child(2)::before{content:'In (AM / PM)'}#history td:nth-child(3)::before{content:'Out (AM / PM)'}#history td:nth-child(4)::before{content:'Hours'}#history td:nth-child(5)::before{content:'Note and proof'}
 }
 /* The header already has Log out, and the menu replaces "Back to portal" */
 #back,main #logout,p:has(>#back){display:none!important}
@@ -109,3 +104,66 @@ body{background:transparent}
 /* Readable text and phone layout */
 body{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-wrap:break-word}
 button,input,select,textarea{font-family:Inter,system-ui,sans-serif}
+
+/* Obsidian, crimson and gold theme */
+.li{display:inline-block;flex:none;width:1.2em;height:1.2em;vertical-align:-.22em;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.li-house{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/house.svg)}
+.li-clock{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/clock.svg)}
+.li-notebook-pen{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/notebook-pen.svg)}
+.li-calendar-check{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/calendar-check.svg)}
+.li-users{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/users.svg)}
+.li-star{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/star.svg)}
+.li-wrench{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/wrench.svg)}
+.li-book-open{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/book-open.svg)}
+.li-user{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/user.svg)}
+.li-sun{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/sun.svg)}
+.li-moon{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/moon.svg)}
+.li-bell{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/bell.svg)}
+.li-clipboard-list{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/clipboard-list.svg)}
+.li-map-pin{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/map-pin.svg)}
+.li-id-card{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/id-card.svg)}
+.li-scan-face{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/scan-face.svg)}
+.li-calendar-x{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/calendar-x.svg)}
+@media screen{
+:root[data-theme=dark]{--color-bg:#0d0e12;--color-surface:#15171e;--color-surface-alt:#1c1f28;--color-border:#ffffff14;--color-primary:#c81e3a;--color-primary-hover:#e11d48;--color-accent:#f59e0b;--color-text:#f3f4f6;--color-text-muted:#a7adba;--link:#fda4af;--head:#15171ecc}
+body{font-family:Inter,system-ui,sans-serif}h1,h2,h3,.disp,.stats strong{font-family:'Plus Jakarta Sans',Inter,sans-serif}
+.stats strong,table,#history,.clock{font-variant-numeric:tabular-nums}
+.ojt-app main{background:none}
+.ojt-header{backdrop-filter:blur(14px);border-bottom:1px solid var(--color-border)}
+.ojt-header-brand img{border-radius:50%;box-shadow:0 0 0 2px #fbbf24,0 0 14px #f59e0b66}
+.ojt-header-actions .ojt-icon-btn{border-radius:99px;min-width:42px}
+.fb-count{animation:pulse 1.8s infinite}
+.ojt-nav-btn{border:0;position:relative;transition:background .2s,transform .2s}
+.ojt-nav-btn:hover{transform:translateX(3px)}
+.ojt-nav-btn.active{animation:slide .3s}
+.ojt-nav-btn.active::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:4px;border-radius:4px;background:linear-gradient(#e11d48,#fbbf24);box-shadow:0 0 10px #e11d48}
+.ojt-panel,.ojt-home-card,.stats .card{border:1px solid var(--color-border);border-radius:16px;box-shadow:inset 0 1px 0 #ffffff0f,0 10px 30px #0003}
+.hi-strip{padding:18px 20px;margin-bottom:14px;border-radius:18px;color:#fff;background:radial-gradient(at 0 0,#e11d48,#0000 65%),radial-gradient(at 100% 100%,#b45309,#0000 70%),#4c0d1c}
+.hi-strip p{margin:0;color:#fff}
+.ojt-home-card{--t:#e11d48;background:var(--color-surface);transition:transform .2s,box-shadow .2s;animation:rise .45s both}
+.ojt-home-card:hover{transform:translateY(-2px);border-color:var(--t);box-shadow:0 8px 28px color-mix(in srgb,var(--t) 35%,transparent)}
+.ojt-home-card .li{color:var(--t);margin-right:8px;width:1.4em;height:1.4em}
+[data-k=journal]{--t:#38bdf8;animation-delay:.06s}[data-k=weekly]{--t:#10b981;animation-delay:.12s}[data-k=meeting]{--t:#a78bfa;animation-delay:.18s}[data-k=eval]{--t:#f59e0b;animation-delay:.24s}
+.ojt-home-card[data-k=dtr]{grid-column:1/-1;background:linear-gradient(110deg,#be123c,#7f1230);color:#fff}
+[data-k=dtr] :is(.li,p){color:#fff}
+.ojt-home-card-arrow{transition:transform .2s}.ojt-home-card:hover .ojt-home-card-arrow{transform:translateX(6px)}
+.stats .card{--t:#e11d48;background:radial-gradient(at 100% 0,color-mix(in srgb,var(--t) 24%,transparent),#0000 70%),var(--color-surface)}
+.stats .card::before{content:'';display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:var(--t)}
+.stats .card:nth-child(2){--t:#f59e0b}.stats .card:nth-child(3){--t:#22d3ee}.stats .card:nth-child(4){--t:#10b981}
+.stats strong{display:block}
+.ojt-btn{border-radius:99px}.ojt-btn:active,.ojt-home-card:active{transform:scale(.97)}
+main .row:has([data-view]){gap:4px;flex-wrap:wrap}
+[data-view][aria-pressed=true]{background:linear-gradient(100deg,#e11d48,#be123c);box-shadow:0 0 14px #e11d4866}
+.ojt-input,.ojt-select{border-radius:12px;min-height:46px}
+.ojt-input:focus,.ojt-select:focus{outline:0;border-color:#f59e0b;box-shadow:0 0 0 3px #f59e0b44}
+#printBtn{background:linear-gradient(100deg,#e11d48,#f59e0b);border:0;color:#fff;text-shadow:0 1px 2px #0008}
+#preview{background:#fff;border:8px solid #1c1f28;border-radius:14px;padding:8px}
+#history>p:only-child,#journalList>.card{line-height:1.7}
+#history>p:only-child{text-align:center;padding:26px 16px;border:1px dashed var(--color-accent);border-radius:16px;background:var(--color-surface)}
+#history>p:only-child::before{content:'';display:block;width:34px;height:34px;margin:0 auto 8px;background:var(--color-accent);-webkit-mask:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/calendar-x.svg) center/contain no-repeat;mask:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/calendar-x.svg) center/contain no-repeat}
+#history>p:only-child::after{content:'Pick another month, or time in to start your record.';display:block;color:var(--color-text-muted);font-size:.875rem}
+#journalList>.card>:first-child{display:inline-block;padding:3px 14px;border-radius:99px;background:linear-gradient(100deg,#be123c,#b45309);color:#fff;font-size:.95rem}
+}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}@keyframes slide{from{transform:translateX(-10px);opacity:.4}}@keyframes pulse{50%{box-shadow:0 0 0 6px #e11d4800}0%{box-shadow:0 0 0 0 #e11d48aa}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.li-file-text{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/file-text.svg)}

@@ -66,7 +66,7 @@ function render() {
 }
 function show() {
   const tab = $(location.hash.slice(1) + 'Tab') ? location.hash.slice(1) : 'dtr';
-  document.querySelectorAll('main section').forEach(s => s.hidden = s.id !== `${tab}Tab`);
+  document.querySelectorAll('main > section').forEach(s => s.hidden = s.id !== `${tab}Tab`);
   document.querySelectorAll('nav a').forEach(a => a.setAttribute('aria-current', a.hash === `#${tab}`));
 }
 const save = (form, task) => $(form).onsubmit = e => { e.preventDefault(); guard(e.submitter, async () => { await task(); await load(); say('Saved.', true); }); };

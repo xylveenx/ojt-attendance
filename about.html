@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,6 +10,7 @@
 body{margin:0;background:#1a1412;color:#f0e6da;font:16px/1.5 Inter,system-ui,sans-serif}
 main{max-width:720px;margin:0 auto;padding:16px}
 a{color:#eba9b2;font-weight:600}
+main>p,main>h1{text-shadow:0 1px 6px #000}
 .box{padding:20px;background:#251d1a;border-radius:14px}
 .top{display:flex;gap:14px;align-items:flex-start}.top div{flex:1}.top img{width:88px;height:88px;object-fit:contain}
 h1,h2,h3{margin:0 0 8px;line-height:1.2}
@@ -84,5 +85,6 @@ async function load() {
 owner = (await supabase.rpc('is_owner')).data === true;
 load();
 </script>
+<script type="module" src="js/doodles.js"></script>
 </body>
 </html>

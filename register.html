@@ -106,15 +106,54 @@ button.alt{background:#fff;color:#6b1422}
 #strength li.met{color:#1f6b3a;font-weight:600}#strength li.met::before{content:'● '}
 </style>
 <style>input[type=radio]{width:20px;height:20px;min-height:0;flex:none;margin:3px 0 0;padding:0;accent-color:#6b1422}.choice span{flex:1;min-width:0}.choice:has(:checked){border-color:#c7821a;background:#fff6e6}</style>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&display=swap');
+.li{display:inline-block;flex:none;width:1.2em;height:1.2em;vertical-align:-.22em;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.li-house{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/house.svg)}
+.li-clock{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/clock.svg)}
+.li-notebook-pen{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/notebook-pen.svg)}
+.li-calendar-check{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/calendar-check.svg)}
+.li-users{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/users.svg)}
+.li-star{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/star.svg)}
+.li-wrench{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/wrench.svg)}
+.li-book-open{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/book-open.svg)}
+.li-user{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/user.svg)}
+.li-sun{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/sun.svg)}
+.li-moon{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/moon.svg)}
+.li-bell{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/bell.svg)}
+.li-clipboard-list{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/clipboard-list.svg)}
+.li-map-pin{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/map-pin.svg)}
+.li-id-card{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/id-card.svg)}
+.li-scan-face{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/scan-face.svg)}
+.li-calendar-x{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/calendar-x.svg)}
+body{background:#0d0e12;color:#f3f4f6;color-scheme:dark}
+header{background:#15171ee6;border-bottom:1px solid #ffffff14}
+:root{--color-bg:#0d0e12}
+.park .win{stroke:#ffd873}
+main>.card,.panel>.card{background:#15171ef2;border:1px solid #ffffff14;border-radius:18px;box-shadow:inset 0 1px 0 #ffffff0f,0 20px 50px #0007}
+.hero{background:radial-gradient(at 0 0,#e11d48,#0000 60%),linear-gradient(150deg,#9f1239e6,#3b0816e6);border:1px solid #ffffff1f}
+.hero li{border:1px solid #ffffff26;border-radius:99px;backdrop-filter:blur(8px)}.hero li .li{color:#fbbf24;margin-right:6px}
+input:not([type=checkbox],[type=radio]),select{background:#1c1f28;color:#f3f4f6;border:1px solid #ffffff24;border-radius:12px;min-height:46px;max-width:100%}
+input:focus,select:focus{outline:0;border-color:#f59e0b;box-shadow:0 0 0 3px #f59e0b44}
+button{background:#c81e3a;border-color:#c81e3a;border-radius:99px}a{color:#fda4af}fieldset{border-color:#ffffff24}
+#tabs{background:#1c1f28}#tabs button{color:#fda4af}#tabs button[aria-pressed=true]{background:#c81e3a;color:#fff}
+label.choice:has([name=major]){--t:#f59e0b;padding:12px;border:1px solid #ffffff24;border-radius:14px;cursor:pointer}
+label.choice:has([value=BIT-CT]){--t:#22d3ee}[name=major]{accent-color:var(--t)}
+label.choice:has([name=major]:checked){border-color:var(--t);background:color-mix(in srgb,var(--t) 20%,transparent);box-shadow:0 0 16px color-mix(in srgb,var(--t) 40%,transparent)}
+.err{color:#ffa9a9}.ok{color:#8fd3a4}dialog{background:#15171e;color:#f3f4f6}
+.panel h2{color:#fda4af}.panel #msg{background:#1c1f28}#msg:empty{display:none}
+.panel .choice:has(#consent:checked){background:#f59e0b22}
+#eye,#eye[aria-pressed=true],#strength ul{color:#a7adba}#strength li.met{color:#8fd3a4}#strength .bar{background:#ffffff24}
+</style>
 </head>
-<body>
+<body data-bg-mode="hero">
 <main>
 <section class="hero" aria-label="Welcome"><i style="width:220px;height:220px;right:-60px;top:-60px"></i>
 <img src="images/ctu-logo.webp" alt="CTU logo" onerror="this.remove()"><h2 style="color:#fff8ef;font-size:1.9rem;margin:14px 0 4px">Join the crew!</h2>
 <p>🧭 Create your account and start your OJT adventure at CTU San Fernando - Extension Campus.</p>
-<ul><li>🪪 Add your ID number and major</li><li>📸 Set up face or fingerprint login</li><li>🕒 Start recording your hours</li></ul></section>
+<ul><li><span class="li li-id-card" aria-hidden="true"></span> Add your ID number and major</li><li><span class="li li-scan-face" aria-hidden="true"></span> Set up face or fingerprint login</li><li><span class="li li-clock" aria-hidden="true"></span> Start recording your hours</li></ul></section>
 <div class="panel">
-<a href="login.html" style="display:flex;align-items:center;justify-content:center;min-height:48px;margin-bottom:12px;background:#fff;border:2px solid #6b1422;border-radius:8px;text-decoration:none">← Back to login</a>
+<a href="login.html" style="display:flex;align-items:center;justify-content:center;min-height:48px;margin-bottom:12px;background:#15171ef2;border:2px solid #c81e3a;border-radius:8px;text-decoration:none">← Back to login</a>
 <form class="card" id="step1">
 <h2>Step 1 of 2: Your account</h2>
 <label>Account type<select id="role"><option value="student">Student</option><option value="coordinator">OJT Coordinator (school)</option><option value="supervisor">Supervisor (host company)</option></select></label>
@@ -156,6 +195,7 @@ button.alt{background:#fff;color:#6b1422}
 import { supabase } from './js/supabase-client.js';
 import { $, say, guard, fail, goHome, getProfile } from './js/auth.js';
 import { enrollFace, enrollPasskey } from './js/biometrics.js';
+import { saveWorkplace } from './js/workplace.js';
 
 const isStudent = () => $('role').value === 'student';
 const showRole = () => {
@@ -221,6 +261,11 @@ $('step1').onsubmit = e => { e.preventDefault(); guard(e.submitter, async () => 
   $('step1').hidden = true; $('step2').hidden = false;
   $('faceBtn').hidden = !isStudent();
   say('Account created.', true);
+  if ($('role').value === 'supervisor') {
+    say('Account created. Allow location to save your workplace…', true);
+    try { await saveWorkplace(); say('Account created and workplace saved.', true); }
+    catch (e) { say(`Account created, but the workplace was not saved: ${e.message} You can set it on the My interns page.`); }
+  }
 }); };
 for (const [id, enroll, label] of [['faceBtn', enrollFace, 'Face'], ['keyBtn', enrollPasskey, 'Passkey']])
   $(id).onclick = e => guard(e.currentTarget, async () => {
@@ -265,6 +310,7 @@ input.onchange = async () => {
   }
 };
 </script>
+<script type="module" src="js/doodles.js"></script>
 <script type="module" src="js/doodles.js"></script>
 </body>
 </html>

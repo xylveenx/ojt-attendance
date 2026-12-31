@@ -88,8 +88,10 @@ main>.card{display:flex;flex-direction:column;justify-content:center}
 @keyframes spin{to{transform:rotate(360deg)}}
 body{padding:0}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="images/app-192.png">
 </head>
-<body>
+<body data-bg-mode="hero">
 <p class="loading" role="status"><span class="spin" aria-hidden="true"></span>Now loading…</p>
 <script type="module" src="js/doodles.js"></script>
 <script>setTimeout(() => location.replace('login.html'), 8000); // in case the connection stalls</script>

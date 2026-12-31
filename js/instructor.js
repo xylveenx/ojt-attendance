@@ -1,5 +1,6 @@
 import { supabase } from './supabase-client.js';
 import { $, requireRole, logout, say } from './auth.js';
+import './table.js';
 
 let students = [], timer;
 async function load() {
@@ -34,6 +35,8 @@ function render() {
       return tr;
     });
     const body = $(`rows-${major}`);
+    body.closest('table').classList.add('tbl');
+    for (const tr of rows) [...tr.cells].forEach((td, i) => td.dataset.label = ['ID number', 'Full name', 'Email', 'Biometrics', 'Registered'][i]);
     body.replaceChildren(...rows);
     if (!rows.length) { const td = body.insertRow().insertCell(); td.colSpan = 5; td.textContent = q ? 'No matches.' : 'No students yet.'; }
   }

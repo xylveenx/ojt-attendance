@@ -1,6 +1,7 @@
 import { supabase } from './supabase-client.js';
 import { enqueue } from './offline.js';
 import { $, guard, fail, say, getProfile } from './auth.js';
+import { table } from './table.js';
 
 const me = await getProfile();
 const tz = { timeZone: 'Asia/Manila' };
@@ -49,10 +50,14 @@ function showClocked(inside) {
 }
 
 // Campus boundary (the database enforces it; this only warns early)
+// An intern's workplace circle, if set, replaces the campus one
 const fenceNow = async () => {
-  const { data } = await supabase.from('geofence').select('*').maybeSingle();
-  if (data) localStorage.setItem('geofence', JSON.stringify(data));
-  return data || JSON.parse(localStorage.getItem('geofence') || 'null');
+  const key = `geofence-${me?.id}`;
+  const [work, campus] = await Promise.all([supabase.rpc('my_fence'), supabase.from('geofence').select('*').maybeSingle()]);
+  if (work.error || campus.error) return JSON.parse(localStorage.getItem(key) || 'null');
+  const now = work.data[0] ? { ...work.data[0], enabled: true, place: 'your workplace' } : campus.data;
+  localStorage.setItem(key, JSON.stringify(now));
+  return now;
 };
 let fence = null;
 fenceNow().then(f => fence = f).catch(console.warn);
@@ -69,32 +74,25 @@ async function history() {
   const [y, n] = m.split('-').map(Number);
   const rows = ok(await supabase.from('dtr').select('*').eq('student', id).gte('day', `${m}-01`).lte('day', `${m}-${new Date(y, n, 0).getDate()}`).order('day', { ascending: false }));
   const proofs = ok(await supabase.from('proofs').select('*').eq('student', id).order('at', { ascending: false }).limit(100));
-  const cards = rows.map(r => {
+  const span = (i, o) => i ? `${hm(i)} – ${o ? hm(o) : 'no time out'}` : '—';
+  const list = rows.map(r => {
     const mine = proofs.filter(p => day(new Date(p.at)) === r.day);
-    const card = node('article', '', 'day'), head = node('header');
-    head.append(node('strong', new Date(`${r.day}T00:00`).toLocaleDateString('en-PH', { weekday: 'short', month: 'long', day: 'numeric' })),
-      node('span', `${hours(r).toFixed(2)} hours`, 'badge'));
-    const sessions = node('div', '', 'sessions');
-    for (const [title, half] of [['Morning', 'am'], ['Afternoon', 'pm']]) {
-      const box = node('section'), pair = node('div', '', 'pair');
-      for (const [label, slot] of [['Time in', `${half}_in`], ['Time out', `${half}_out`]]) {
-        const cell = node('div'), proof = mine.find(p => p.slot === slot);
-        cell.append(node('small', label), node('b', hm(r[slot])));
-        if (proof) {
-          const photo = node('button', '', 'photo'), img = Object.assign(node('img'), { src: proof.photo, alt: `${title} ${label} selfie` });
-          photo.type = 'button'; photo.append(img); photo.onclick = () => enlarge(proof.photo);
-          cell.append(photo, proof.lat == null ? node('small', 'No location') : Object.assign(node('a', '📍 View map'), { href: `https://maps.google.com/?q=${+proof.lat},${+proof.lng}`, target: '_blank' }));
-          if (proof.offline) cell.append(node('span', '📴 Saved offline', 'badge'));
-        }
-        if (proof?.note) cell.append(node('span', `Note: ${proof.note}`, 'slotnote'));
-        pair.append(cell);
-      }
-      box.append(node('h3', title), pair); sessions.append(box);
+    const proofCell = node('details');
+    proofCell.append(node('summary', `View (${mine.length})`));
+    for (const [label, slot] of [['Morning in', 'am_in'], ['Morning out', 'am_out'], ['Afternoon in', 'pm_in'], ['Afternoon out', 'pm_out']]) {
+      const proof = mine.find(p => p.slot === slot);
+      if (!proof) continue;
+      const box = node('div'), photo = node('button', '', 'photo alt'), img = Object.assign(node('img'), { src: proof.photo, alt: `${label} selfie` });
+      photo.type = 'button'; photo.append(img); photo.onclick = () => enlarge(proof.photo);
+      box.append(node('small', proof.offline ? `${label} (saved offline)` : label), photo,
+        proof.lat == null ? node('small', 'No location') : Object.assign(node('a', 'View map'), { href: `https://maps.google.com/?q=${+proof.lat},${+proof.lng}`, target: '_blank' }));
+      if (proof.note) box.append(node('small', `Note: ${proof.note}`));
+      proofCell.append(box);
     }
-    card.append(head, sessions);
-    return card;
+    return [node('strong', new Date(`${r.day}T00:00`).toLocaleDateString('en-PH', { weekday: 'short', month: 'short', day: 'numeric' })),
+      span(r.am_in, r.am_out), span(r.pm_in, r.pm_out), hours(r).toFixed(2), mine.length ? proofCell : '—'];
   });
-  $('history').replaceChildren(...(cards.length ? cards : [node('p', 'No time records for this month yet.')]));
+  $('history').replaceChildren(list.length ? table(['Date', 'Morning', 'Afternoon', 'Hours', 'Proof'], list) : node('p', 'No time records for this month yet.'));
   if (me.role === 'student' && $('status')) {
     const t = rows.find(r => r.day === day(new Date())) || {};
     const inside = (t.am_in && !t.am_out && !t.pm_in) || (t.pm_in && !t.pm_out);
@@ -119,7 +117,7 @@ function timeDialog() {
   cancel.onclick = close; box.oncancel = close;
   navigator.geolocation.getCurrentPosition(p => { spot = p.coords; const where = box.querySelector('#where');
     const off = outside(spot), far = fence ? metersAway(spot) : 0;
-    where.textContent = off ? `⚠️ You are outside campus (${far < 1000 ? `${far} m` : `${(far / 1000).toFixed(1)} km`} away). Go to school to ${arriving ? 'time in' : 'time out'}.` : '✅ You are on campus.';
+    where.textContent = off ? `⚠️ You are outside ${fence.place || 'campus'} (${far < 1000 ? `${far} m` : `${(far / 1000).toFixed(1)} km`} away). Move closer to ${arriving ? 'time in' : 'time out'}.` : `✅ You are at ${fence?.place || 'campus'}.`;
     where.style.cssText = `padding:14px;border-radius:8px;border:2px solid;font-weight:700;color:${off ? '#a11d24' : '#1f6b3a'};background:${off ? '#fdecec' : '#e8f6ec'}`;
     save.disabled = off;
     if (off) err.textContent = ''; },
@@ -130,7 +128,7 @@ function timeDialog() {
   }).catch(() => { err.textContent = 'Camera is blocked or unavailable.'; });
   save.onclick = async () => {
     if (!video.videoWidth || !spot) { err.textContent = 'Wait for your location and camera.'; return; }
-    if (outside(spot)) { err.textContent = `You are about ${metersAway(spot)} m from campus. Move within ${fence.radius_m} m, then reopen this window.`; return; }
+    if (outside(spot)) { err.textContent = `You are about ${metersAway(spot)} m from ${fence.place || 'campus'}. Move within ${fence.radius_m} m, then reopen this window.`; return; }
     const taken = new Date().toISOString();
     save.disabled = true;
     photo = await shrink(video, 320);

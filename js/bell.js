@@ -1,6 +1,7 @@
 // Notification bell: coordinator notices and schedules
 import { supabase } from './supabase-client.js';
 import { getProfile } from './auth.js';
+import { notify } from './reminders.js';
 
 const el = (tag, text, props) => Object.assign(document.createElement(tag), { textContent: text ?? '', ...props });
 const when = t => new Date(t).toLocaleString('en-PH', { timeZone: 'Asia/Manila', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -10,10 +11,10 @@ getProfile().then(async me => {
   if (!me || !actions) return;
   const boss = me.role === 'instructor', key = `seen-${me.id}`;
   let notices = [], students = [], failed = '', tab = 'all', panel = null;
-  const bell = el('button', '🔔', { type: 'button', className: 'ojt-icon-btn' });
+  const bell = el('button', '', { type: 'button', className: 'ojt-icon-btn' });
   const count = el('span', '', { hidden: true, className: 'fb-count' });
   bell.style.position = 'relative'; bell.setAttribute('aria-haspopup', 'true');
-  bell.append(count); actions.prepend(bell);
+  bell.append(Object.assign(document.createElement('span'), { className: 'li li-bell' }), count); actions.prepend(bell);
   document.head.append(el('style', `
 .fb-count{position:absolute;top:-6px;right:-6px;min-width:20px;padding:0 5px;border-radius:99px;background:#e41e3f;color:#fff;font-size:12px;line-height:20px}
 .fb-panel{position:fixed;top:68px;right:10px;z-index:50;width:min(370px,calc(100vw - 20px));max-height:calc(100svh - 150px);overflow-y:auto;padding:10px 8px;background:var(--color-surface,#fff);color:var(--color-text,#1c1e21);border:1px solid var(--color-border,#ddd);border-radius:12px;box-shadow:0 12px 32px #0004;font-family:Inter,system-ui,sans-serif;animation:fbin .18s ease-out}
@@ -136,8 +137,7 @@ getProfile().then(async me => {
     await load();
     const n = change.new;
     if (!boss && change.eventType === 'INSERT' && window.Notification?.permission === 'granted') {
-      try { new Notification(n.title, { body: [n.place, n.when_at && when(n.when_at)].filter(Boolean).join(' · ') }); }
-      catch { /* some phones show only the bell */ }
+      notify(n.title, [n.place, n.when_at && when(n.when_at)].filter(Boolean).join(' · '), `notice-${n.id}`);
     }
   }).subscribe();
   setInterval(load, 60000);

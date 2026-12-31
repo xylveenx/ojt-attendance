@@ -1,50 +1,102 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="css/style.css"><title>Interns | CTU San Fernando - Extension Campus</title></head><body><main style="max-width:560px;margin:24px auto;padding:0 14px"><a id="toDash" class="ojt-btn ojt-btn-outline" style="display:inline-block;text-decoration:none" href="instructor.html" hidden>← Back to dashboard</a><h2 id="title">Interns</h2><p id="msg" role="alert"></p><div id="place"></div><div id="days"></div><button id="out">Log out</button></main>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="css/style.css"><title>Interns | CTU San Fernando - Extension Campus</title></head><body data-bg-mode="ambient">
+<main class="wide">
+<a id="toDash" class="ojt-btn ojt-btn-outline" style="display:inline-block;text-decoration:none" href="instructor.html" hidden>← Back to dashboard</a>
+<p id="msg" role="alert"></p>
+<div id="place"></div>
+<div id="home">
+  <div id="hero" class="ojt-main-content" hidden>
+    <div class="hi-strip"><p id="hi" class="disp" style="font-size:30px;font-weight:700"></p><p>Your interns’ training record for CTU San Fernando - Extension Campus.</p></div>
+    <div class="home-grid" id="grid"></div>
+    <div class="stats" id="stats" style="margin-top:12px"></div>
+  </div>
+  <div id="presence"></div>
+  <h2 id="title">Interns</h2>
+  <div id="days"></div>
+</div>
+</main>
+<script type="module" src="js/shell.js"></script>
 <script type="module">
 import { supabase } from './js/supabase-client.js';
-import { $, say, getProfile, logout } from './js/auth.js';
-import './js/doodles.js';
+import { table, pill } from './js/table.js';
+import { $, say, getProfile } from './js/auth.js';
+// A missing file shows a message instead of leaving the whole page empty
+const part = (file, name, ...args) => import(`./js/${file}.js`).then(m => m[name](...args))
+  .catch(e => { console.error(e); say(`js/${file}.js could not load. Check that it is in your js folder.`); });
 const make = (tag, text = '', cls = '') => Object.assign(document.createElement(tag), { textContent: text, className: cls });
 const call = async (fn, args) => { const { data, error } = await supabase.rpc(fn, args); if (error) { say(error.message); throw error; } return data; };
 const me = await getProfile();
 if (!me) location.replace('login.html');
 else if (me.role === 'student') location.replace('student.html');
 const boss = me?.role === 'instructor';
-$('out').onclick = logout;
 $('toDash').hidden = !boss;
-$('out').className = 'ojt-btn ojt-btn-outline';
-$('title').textContent = boss ? 'Placements and flagged days' : 'My interns';
+$('title').textContent = boss ? 'Placements and flagged days' : 'Intern attendance';
+
+const hm = t => t ? `${+t.slice(0, 2) % 12 || 12}:${t.slice(3, 5)} ${+t.slice(0, 2) < 12 ? 'AM' : 'PM'}` : '--';
+
+if (me?.role === 'supervisor') {
+  $('hero').hidden = false;
+  $('hi').textContent = `Hi, ${me.full_name.split(' ')[0]}`;
+  supabase.from('profile_extras').select('nickname').eq('id', me.id).maybeSingle()
+    .then(({ data }) => { if (data?.nickname) $('hi').textContent = `Hi, ${data.nickname}`; });
+  for (const [key, icon, label, about, hash] of [['dtr', 'clipboard-list', 'Intern attendance', 'Approve or flag your interns’ days.', 'attendance'], ['journal', 'map-pin', 'My workplace', 'Where your interns time in and out.', 'workplace']]) {
+    const card = make('button', '', 'ojt-home-card'), text = make('div'), title = make('p', label, 'disp ojt-home-card-title');
+    card.type = 'button'; card.dataset.k = key; card.style.width = '100%'; card.style.gridColumn = '1 / -1';
+    title.prepend(make('span', '', `nx-ic li li-${icon}`));
+    text.append(title, make('p', about, 'ojt-home-card-desc'));
+    card.append(text, make('span', '→', 'ojt-home-card-arrow'));
+    card.onclick = () => { if (location.hash === `#${hash}`) $('title').scrollIntoView(); else location.hash = hash; };
+    $('grid').append(card);
+  }
+}
+function stats(rows) {
+  const count = s => rows.filter(r => (r.status || '') === s).length;
+  $('stats').replaceChildren(...[['Interns with attendance', new Set(rows.map(r => r.student)).size], ['Waiting for review', count('')], ['Approved', count('approved')], ['Flagged', count('flagged')]].map(([label, n]) => {
+    const card = make('div', label, 'card'); card.append(make('strong', n)); return card;
+  }));
+}
 
 async function load() {
   if (boss) {
     const all = await call('placement_list'), bosses = all.filter(p => p.role === 'supervisor');
-    $('place').replaceChildren(...all.filter(p => p.role === 'student').map(s => {
-      const card = make('label', s.name, 'card'), pick = make('select');
-      card.style.display = 'block';
+    const card = make('div', '', 'card');
+    card.append(make('h2', 'Placements'), table(['Student', 'Supervisor'], all.filter(p => p.role === 'student').map(s => {
+      const pick = make('select');
+      pick.setAttribute('aria-label', `Supervisor of ${s.name}`);
       pick.append(new Option('No supervisor', ''), ...bosses.map(b => new Option(b.name, b.id)));
       pick.value = s.supervisor || '';
       pick.onchange = async () => { await call('place_intern', { p_student: s.id, p_supervisor: pick.value || null }); say('Saved.', true); };
-      card.append(pick); return card;
-    }));
+      return [make('strong', s.name), pick];
+    })));
+    $('place').replaceChildren(card);
   }
   const rows = await call('intern_days');
-  $('days').replaceChildren(...rows.map(r => {
-    const card = make('div', '', 'card'), t = r.times;
-    card.append(make('b', `${r.name}, ${r.day}`),
-      make('p', `AM ${t.am_in || '--'} to ${t.am_out || '--'} · PM ${t.pm_in || '--'} to ${t.pm_out || '--'}`),
-      make('p', r.status ? `${r.status}${r.reason ? ': ' + r.reason : ''}` : 'Not yet reviewed'));
-    if (!boss) for (const [status, label] of [['approved', 'Approve'], ['flagged', 'Flag']]) {
-      const b = make('button', label);
+  if (!boss) stats(rows);
+  const date = d => new Date(`${d}T00:00`).toLocaleDateString('en-PH', { weekday: 'short', month: 'short', day: 'numeric' });
+  const span = (i, o) => i ? `${hm(i)} – ${o ? hm(o) : 'no time out'}` : '—';
+  const list = rows.map(r => {
+    const t = r.times, done = (t.am_in && t.am_out) || (t.pm_in && t.pm_out);
+    const status = pill(...r.status === 'approved' ? ['Approved', 'good'] : r.status === 'flagged' ? ['Flagged', 'bad'] : ['To review', 'wait']);
+    const cells = [make('strong', r.name), date(r.day), span(t.am_in, t.am_out), span(t.pm_in, t.pm_out), r.reason ? [status, make('small', r.reason)] : status];
+    if (!boss) cells.push([['approved', 'Approve'], ['flagged', 'Flag']].map(([value, label]) => {
+      const b = make('button', label, value === 'flagged' ? 'alt' : '');
+      b.disabled = !done; // no hours, no review
       b.onclick = async () => {
         let reason = null;
-        if (status === 'flagged' && !(reason = prompt('Reason for flagging')?.trim())) return;
-        await call('review_day', { p_student: r.student, p_day: r.day, p_status: status, p_reason: reason });
+        if (value === 'flagged' && !(reason = prompt('Reason for flagging')?.trim())) return;
+        await call('review_day', { p_student: r.student, p_day: r.day, p_status: value, p_reason: reason });
         load();
       };
-      card.append(b, ' ');
-    }
-    return card;
-  }));
-  if (!rows.length && !boss) $('days').textContent = 'No attendance yet. Ask your coordinator to assign interns to you.';
+      return b;
+    }).concat(done ? [] : [make('small', 'Waiting for time out')]));
+    return cells;
+  });
+  const card = make('div', '', 'card');
+  card.append(rows.length ? table(['Intern', 'Date', 'Morning', 'Afternoon', 'Status', ...(boss ? [] : ['Review'])], list)
+    : make('p', boss ? 'No flagged days.' : 'No attendance yet. Ask your coordinator to assign interns to you.'));
+  $('days').replaceChildren(card);
 }
 if (me) load();
+if (boss) $('place').before($('presence'));
+if (boss || me?.role === 'supervisor') part('presence', 'presenceCard', $('presence'), !boss);
+if (me?.role === 'supervisor') part('workplace', 'workplaceCard', $('place'));
 </script></body></html>

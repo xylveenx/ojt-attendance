@@ -12,9 +12,30 @@ textarea{width:100%;font:inherit;padding:10px} [aria-current=true]{border-bottom
 .form tr>:first-child{border-left:0} .form .total>*{border-top:2px solid #000}
 .form .sign{border-bottom:1px solid #000;height:9mm;margin-left:20%}
 @media print{ @page{size:portrait;margin:8mm} body{background:#fff;min-height:0} body>:not(#print){display:none!important} #print{display:flex;gap:12mm} }
+#resumeTab label{margin-top:10px}
+#cvDocs{max-width:820px;margin:0 auto}
+.sheet{background:#fff;color:#1f2733;margin:16px 0;font:10.5pt/1.5 Inter,Arial,sans-serif;overflow-wrap:anywhere;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet :is(h1,h2,h3){margin:0;color:inherit}.sheet p{margin:0;white-space:pre-line}.sheet ul{margin:0;padding-left:16px}
+.sheet .top{display:flex;align-items:center;gap:24px;padding:28px;background:#313c4e;color:#fff}.sheet .top img{width:120px;height:120px;border-radius:50%;object-fit:cover;border:4px solid #fff;flex:none}
+.sheet .top h1{font-size:23pt;text-transform:uppercase}
+.sheet .cols{display:grid;grid-template-columns:32% 1fr;flex:1}.sheet .side{background:#e6e6e8;padding:8px 20px 24px}.sheet .body{padding:8px 26px 24px}
+.sheet h2{font-size:11.5pt;letter-spacing:.12em;text-transform:uppercase;border-bottom:1.5px solid #313c4e;padding-bottom:3px;margin:18px 0 8px}
+#cvResume{display:flex;flex-direction:column}
+#cvLetter{padding:clamp(22px,8vw,25mm);line-height:1.6;font-size:11pt}#cvLetter p{margin-bottom:14px}#cvLetter .tight{margin-bottom:26px}#cvLetter .just{text-align:justify}#cvLetter .sign{margin:48px 0 0;font-weight:700}
+@media screen and (max-width:600px){.sheet .cols{grid-template-columns:1fr}.sheet .top{flex-direction:column;text-align:center}}
+main:has(#resumeTab:not([hidden])) label:has(>#month){display:none}
 </style><link rel="stylesheet" href="css/app.css">
+<style id="cvPrintCss" media="not all">
+@page{size:A4;margin:0}
+html,body{background:#fff!important}
+body>:not(.ojt-shell):not(#_){display:none!important}
+body>.ojt-shell:not(#_),.ojt-app:not(#_){display:block!important;min-height:0!important}
+.ojt-header,.ojt-nav,.tabbar,main>:not(#resumeTab),#resumeTab>:not(#cvDocs){display:none!important}
+body main:not(#_){max-width:none!important;margin:0!important;padding:0!important;background:none!important}
+#cvDocs{max-width:none}.sheet{margin:0}#cvResume{min-height:296mm}#cvLetter{padding:25mm;break-before:page}
+</style>
 </head>
-<body hidden>
+<body data-bg-mode="ambient" hidden>
 <header><div class="logo">Logo</div><h1>OJT Records<small>CTU San Fernando - Extension Campus</small></h1></header>
 <nav class="row" style="justify-content:center;gap:18px;padding:12px;margin-bottom:34px;background:#fff"><a href="#dtr">Time record</a><a href="#journal">Journal</a><a href="#weekly">Weekly</a><a href="#meeting">Meetings</a><a href="#eval">Evaluation</a></nav>
 <main style="max-width:640px;margin-top:16px">
@@ -34,6 +55,9 @@ textarea{width:100%;font:inherit;padding:10px} [aria-current=true]{border-bottom
 <div class="card"><label class="choice"><input type="checkbox" id="consent"><span>I consent, under RA 10173, to storing a numeric face descriptor and/or a passkey public key. Face enrollment saves no photo, and no fingerprint scans are saved. Time in and time out selfies are saved as photos.</span></label>
 <button class="full" id="faceBtn">Enroll face</button><button class="full" id="keyBtn">Enroll fingerprint / passkey</button><p id="bioMsg" role="status"></p></div>
 <form class="card" id="profileForm"><label>Profile photo<input type="file" id="avatarFile" accept="image/*"></label><label>Cover photo<input type="file" id="coverFile" accept="image/*"></label><label>Nickname<input id="nickname" maxlength="30"></label><label>Bio<input id="bio" maxlength="160"></label><label>Deployed at<input id="company" maxlength="100"></label><label>Skills<input id="skills" maxlength="160"></label><label>Hobbies<input id="hobbies" maxlength="160"></label><button>Save profile</button></form></section>
+<section id="resumeTab" class="mine" hidden><form class="card" id="cvForm"><h2>Resume and application letter</h2><p>Fill in only what is true. Your entries are saved on this device only.</p></form>
+<div class="card"><button type="button" id="cvPrint">Print or save as PDF</button> <button type="button" class="alt" id="cvClear">Clear my entries</button></div>
+<div id="cvDocs"><article class="sheet" id="cvResume"></article><article class="sheet" id="cvLetter"></article></div></section>
 </main>
 <div id="print"></div><div id="wprint"></div>
 <script type="module" src="js/shell.js"></script>
@@ -41,4 +65,6 @@ textarea{width:100%;font:inherit;padding:10px} [aria-current=true]{border-bottom
 <script type="module" src="js/extra.js"></script>
 <script type="module" src="js/security.js"></script>
 <script type="module" src="js/photos.js"></script>
+<script type="module" src="js/signoff.js"></script>
+<script type="module" src="js/resume.js"></script>
 </body></html>

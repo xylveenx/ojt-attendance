@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schedule | CTU San Fernando - Extension Campus</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-bg-mode="ambient">
+<main>
+<div class="card"><h2>📅 Schedule</h2><button type="button" id="allow"></button></div>
+<form class="card" id="form">
+  <h2 id="formTitle">Add my own reminder</h2>
+  <label>What<input id="what" maxlength="100" required list="ideas"></label>
+  <datalist id="ideas"><option value="Report to school"><option value="Weekly meeting"><option value="Monthly meeting"></datalist>
+  <label>Date and time<input type="datetime-local" id="at" required></label>
+  <label>Repeat<select id="repeat"><option value="once">One time</option><option value="weekly">Every week</option><option value="monthly">Every month</option></select></label>
+  <label>Place<input id="where" maxlength="100"></label>
+  <button type="submit">Save</button>
+  <p id="msg" role="status"></p>
+</form>
+<div id="list"></div>
+</main>
+<script type="module" src="js/shell.js"></script>
+<script type="module" src="js/schedule.js"></script>
+</body>
+</html>

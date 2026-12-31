@@ -82,6 +82,8 @@ button.alt{background:#fff;color:#6b1422}
 #faq summary{padding:12px 0;font-weight:600;cursor:pointer}
 #faq p{margin:0 0 12px}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="images/app-192.png">
 </head>
 <body>
 <main class="">
@@ -180,5 +182,13 @@ document.getElementById('faqClose').onclick = () => faq.close();
 faq.onclick = e => { if (e.target === faq) faq.close(); };
 </script>
 <script type="module" src="js/doodles.js"></script>
+<script type="module">
+import { getAppButton } from './js/getapp.js';
+const get = getAppButton();
+if (get) {
+  get.style.cssText = 'position:fixed;left:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:5;width:auto;min-height:48px;margin:0;padding:0 18px;border:2px solid #c7821a;border-radius:99px;background:#c81e3a;color:#fff;font:600 1rem Inter,system-ui,sans-serif;cursor:pointer';
+  document.body.append(get);
+}
+</script>
 </body>
 </html>

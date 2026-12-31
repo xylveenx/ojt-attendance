@@ -71,12 +71,12 @@ if (await requireRole('instructor')) {
 // Campus boundary setting (database rules allow coordinators only)
 async function geofenceCard() {
   const fence = ok(await supabase.from('geofence').select('*').single());
-  const card = el('form', '', 'card'), label = el('label', 'Allowed distance from campus, in metres (30 to 2000)');
+  const card = el('form', '', 'card'), label = el('label', 'Allowed distance from campus and from each workplace, in metres (30 to 2000)');
   const input = Object.assign(el('input'), { type: 'number', min: 30, max: 2000, step: 5, required: true, value: fence.radius_m });
   const onLabel = el('label', '', 'choice'), on = Object.assign(el('input'), { type: 'checkbox', checked: fence.enabled });
   const note = el('p');
   label.append(input); onLabel.append(on, 'Require students to be on campus to time in and out');
-  card.append(el('h2', '📍 Campus boundary'), label, onLabel, el('button', 'Save boundary'), note);
+  card.append(el('h2', '📍 Time-in boundary'), label, onLabel, el('button', 'Save boundary'), note);
   card.onsubmit = async e => {
     e.preventDefault();
     const { error } = await supabase.from('geofence').update({ radius_m: +input.value, enabled: on.checked }).eq('id', 1).select().single();
