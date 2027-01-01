@@ -44,6 +44,9 @@ pic.onchange = async e => {
   } catch (err) { console.error(err); }
 };
 const v = id => $(id).value.trim();
+// The intern's own wording of the letter. Empty means "follow the form".
+let edited = null;
+try { edited = JSON.parse(localStorage.getItem(`${key}:letter`)); } catch { /* none */ }
 const put = (to, tag, text) => text && to.append(Object.assign(document.createElement(tag), { textContent: text }));
 const section = (to, title, text) => { if (text) { put(to, 'h2', title); put(to, 'p', text); } };
 
@@ -63,7 +66,8 @@ function draw() {
   section(body, 'Profile', v('objective')); section(body, 'Experience and projects', v('experience'));
   section(body, 'Education', [v('course'), v('education')].filter(Boolean).join('\n'));
 
-  const add = (text, cls) => text && l.append(Object.assign(document.createElement('p'), { textContent: text, className: cls || '' }));
+  const add = (text, cls) => text && l.append(Object.assign(document.createElement('p'), { textContent: text, className: cls || '', contentEditable: 'plaintext-only' }));
+  if (edited) { edited.forEach(([text, cls]) => add(text, cls)); return; }
   add([v('name'), v('address'), v('phone'), v('email')].filter(Boolean).join('\n'), 'tight');
   add(new Date().toLocaleDateString('en-PH', { timeZone: 'Asia/Manila', dateStyle: 'long' }), 'tight');
   add([v('manager'), v('company'), v('companyAddress')].filter(Boolean).join('\n'), 'tight');
@@ -75,10 +79,23 @@ function draw() {
   add('Respectfully yours,');
   add(v('name'), 'sign');
 }
+$('Letter').oninput = () => {
+  edited = [...$('Letter').children].map(p => [p.innerText.replace(/\n$/, ''), p.className]);
+  try { localStorage.setItem(`${key}:letter`, JSON.stringify(edited)); } catch { /* not saved */ }
+};
+const bar = Object.assign(document.createElement('div'), { className: 'card' });
+const hint = Object.assign(document.createElement('p'), { textContent: 'Tap any part of the application letter to edit it. Once you do, changes in the form above no longer update the letter.' });
+const reset = Object.assign(document.createElement('button'), { type: 'button', className: 'ojt-btn ojt-btn-outline', textContent: 'Reset letter' });
+reset.onclick = () => {
+  if (!confirm('Replace your edited letter with the one made from the form?')) return;
+  edited = null; try { localStorage.removeItem(`${key}:letter`); } catch {} draw();
+};
+bar.append(hint, reset); $('Docs').before(bar);
+document.head.append(Object.assign(document.createElement('style'), { textContent: '@media screen{#cvLetter p{outline:1px dashed #c7821a66;outline-offset:3px;cursor:text}#cvLetter p:focus{outline:2px solid #c7821a;background:#fff8e8}}' }));
 $('Form').oninput = () => { draw(); try { localStorage.setItem(key, JSON.stringify(Object.fromEntries(fields.map(([id]) => [id, v(id)])))); } catch { /* not saved */ } };
 $('Form').onsubmit = e => e.preventDefault();
 $('Print').onclick = () => print();
-$('Clear').onclick = () => { if (confirm('Clear your saved entries?')) { try { localStorage.removeItem(key); localStorage.removeItem(`${key}:photo`); } catch {} location.reload(); } };
+$('Clear').onclick = () => { if (confirm('Clear your saved entries?')) { try { localStorage.removeItem(key); localStorage.removeItem(`${key}:photo`); localStorage.removeItem(`${key}:letter`); } catch {} location.reload(); } };
 draw();
 }
 start().catch(console.error);

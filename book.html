@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><style>@view-transition{navigation:auto}@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OJT Book | CTU San Fernando - Extension Campus</title><link rel="stylesheet" href="css/style.css">
 <style>
 #book{background:#fff;color:#000;font:12pt/1.5 'Times New Roman',serif;border-radius:6px;padding:16px;overflow-x:auto}
@@ -34,7 +34,8 @@
 #book.folio{display:block;padding:0;background:none;overflow:visible;border-radius:0}
 #book .pg{display:block!important;zoom:1!important;margin:0;box-shadow:none;background:#fff!important;border-radius:0;height:1055px;overflow:hidden;break-after:page;animation:none}
 #book .pg:last-child{break-after:auto}}
-</style></head>
+</style><link rel="stylesheet" href="css/vibrant.css">
+</head>
 <body hidden><header></header>
 <main class="wide">
 <div class="card" id="tools">
@@ -50,7 +51,7 @@
 <div id="highlights" hidden></div>
 <div id="book"></div>
 </main>
-<script type="module" src="js/shell.js"></script>
+<script type="module" async blocking="render" src="js/shell.js"></script>
 <script type="module" src="js/book.js"></script>
 <script type="module" src="js/highlights.js"></script>
 <script type="module" src="js/flip.js"></script>

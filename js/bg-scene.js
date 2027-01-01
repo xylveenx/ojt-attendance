@@ -8,7 +8,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #bg3d,#bgveil{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 #bgfall{position:fixed;inset:0;z-index:-2;background:linear-gradient(#0b0d1f,#1d2140 55%,#5a2b2a 72%,#0d0e12 85%)}
 #bgveil{background:radial-gradient(ellipse at 50% 20%,#0000 25%,var(--color-bg,#0d0e12));opacity:0}
-body[data-bg-mode=ambient] #bgveil{opacity:.75;backdrop-filter:blur(2px)}
+body[data-bg-mode=ambient] #bgveil{opacity:.35}
 :root:not([data-theme=dark]) #bgfall{background:linear-gradient(#5b9fe0,#a9d3f2 55%,#e8f2f7 72%,#7fa668 85%)}
 :root:not([data-theme=dark]) body[data-bg-mode=ambient] #bgveil{background:var(--color-bg,#faf6f0);opacity:.2;backdrop-filter:none}
 @media print{#bg3d,#bgveil,#bgfall{display:none!important}}</style>`);
@@ -88,24 +88,59 @@ async function start() {
   const road = new T.BufferGeometry(); road.setAttribute('position', new T.Float32BufferAttribute(v, 3)); road.setIndex(ix); road.computeVertexNormals();
   add(road, std(0x2a2c36, .42, .15)).castShadow = false;
 
-  // Trees: trunk, branches, lumpy swaying canopy clusters
-  const bark = std(0x2b1c14, .95);
-  const leafMats = [0x2f4a2a, 0x8a4a16, 0x6e2a1c, 0x9a7420].map(c => {
-    const m = std(c, .9); m.flatShading = true;
-    m.onBeforeCompile = s => { s.uniforms.time = time; s.vertexShader = 'uniform float time;\n' + s.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\nvec3 wp=(modelMatrix*vec4(position,1.)).xyz;transformed.x+=sin(time*1.3+wp.x*.35+wp.z*.2+position.y*3.)*.09;transformed.z+=cos(time+wp.x*.3)*.05;'); };
-    return m;
+  // Trees: tapered trunk and forking branches, with leaf sprigs growing from every branch end
+  const bark = std(0x6f604c, 1);
+  const sprig = document.createElement('canvas'); sprig.width = sprig.height = 128;
+  const pen = sprig.getContext('2d');
+  for (let i = 0; i < 90; i++) {
+    const a = rnd(6.28), r = Math.sqrt(rnd()) * 54, shade = Math.round(rnd(255, 175));
+    pen.fillStyle = `rgb(${shade},${shade},${shade})`; pen.beginPath();
+    pen.ellipse(64 + Math.cos(a) * r, 64 + Math.sin(a) * r, 9, 4, rnd(3.14), 0, 6.29); pen.fill();
+  }
+  const sprigMap = new T.CanvasTexture(sprig); sprigMap.colorSpace = T.SRGBColorSpace;
+  const leafMat = new T.MeshLambertMaterial({ map: sprigMap, alphaTest: .45, side: T.DoubleSide });
+  leafMat.onBeforeCompile = s => { s.uniforms.time = time; s.vertexShader = 'uniform float time;\n' + s.vertexShader.replace('#include <begin_vertex>',
+    '#include <begin_vertex>\ntransformed.x+=sin(time*1.4+instanceMatrix[3].x*2.+instanceMatrix[3].y)*.06;'); };
+  const spots = [[-8, 5], [8, 3], [-10, -5], [6, -8], [-6, -16], [10, -17], [-13, -24], [7, -27], [14, -6], [-16, 0]];
+  const PER_TIP = 75, TIPS = 13;
+  const foliage = new T.InstancedMesh(new T.PlaneGeometry(1, 1), leafMat, spots.length * TIPS * PER_TIP);
+  foliage.castShadow = true;
+  const up = new T.Vector3(0, 1, 0), dir = new T.Vector3(), tint = new T.Color(), leaf = new T.Object3D();
+  const limb = (from, to, r0, r1) => {
+    dir.subVectors(to, from);
+    const m = add(new T.CylinderGeometry(r1, r0, dir.length(), 8), bark);
+    m.position.addVectors(from, to).multiplyScalar(.5); m.quaternion.setFromUnitVectors(up, dir.normalize());
+  };
+  let n = 0;
+  spots.forEach(([x, z]) => {
+    const s = rnd(1.25, .9), base = new T.Vector3(x, height(x, z) - .1, z);
+    const at = (dx, dy, dz) => new T.Vector3(dx, dy, dz).multiplyScalar(s).add(base);
+    const fork = at(rnd(.2, -.2), 2.2, 0);
+    limb(base, fork, .34 * s, .24 * s);
+    limb(base, at(0, .35, 0), .55 * s, .3 * s); // root flare
+    const tips = [];
+    for (let k = 0; k < 4; k++) {
+      const a = k * 1.57 + rnd(.7), mid = at(Math.cos(a) * 1.1, rnd(4, 3.4), Math.sin(a) * .9);
+      limb(fork, mid, .2 * s, .11 * s);
+      for (let j = 0; j < 3; j++) {
+        const b = a + (j - 1) * .75, reach = j === 1 ? 2.5 : 2;
+        const tip = at(Math.cos(b) * reach, rnd(5.2, 3.9), Math.sin(b) * reach * .8);
+        limb(mid, tip, .09 * s, .025 * s); tips.push(tip);
+      }
+    }
+    const top = at(0, 5.8, 0); limb(fork, top, .18 * s, .03 * s); tips.push(top);
+    for (const tip of tips) for (let k = 0; k < PER_TIP; k++) {
+      const a = rnd(6.28), u = rnd(1, -1), r = Math.cbrt(rnd()) * s, flat = Math.sqrt(1 - u * u);
+      const off = new T.Vector3(Math.cos(a) * flat * 1.25, u * .75, Math.sin(a) * flat * 1.15).multiplyScalar(r);
+      leaf.position.copy(tip).add(off);
+      leaf.lookAt(leaf.position.x + off.x + rnd(.6, -.6), leaf.position.y + off.y + .7, leaf.position.z + off.z + rnd(.6, -.6));
+      leaf.rotateZ(rnd(6.28)); leaf.scale.setScalar(rnd(.75, .45) * s); leaf.updateMatrix();
+      foliage.setMatrixAt(n, leaf.matrix);
+      const lift = T.MathUtils.clamp((leaf.position.y - base.y) / s / 3 - 1, 0, 1); // lighter toward the top
+      foliage.setColorAt(n++, tint.setHSL(.23 + rnd(.03, -.03), .55, .14 + lift * .17 + rnd(.05)));
+    }
   });
-  const blob = new T.IcosahedronGeometry(1, 3), bp = blob.attributes.position, q = new T.Vector3();
-  for (let i = 0; i < bp.count; i++) { q.fromBufferAttribute(bp, i); q.multiplyScalar(1 + Math.sin(q.x * 7) * Math.sin(q.y * 6 + 1) * Math.sin(q.z * 8 + 2) * .28); bp.setXYZ(i, q.x, q.y, q.z); }
-  blob.computeVertexNormals();
-  const limb = new T.CylinderGeometry(.6, 1, 1, 7);
-  [[-8, 5], [8, 3], [-10, -5], [6, -8], [-6, -16], [10, -17], [-13, -24], [7, -27], [14, -6], [-16, 0]].forEach(([x, z], i) => {
-    const s = rnd(1.35, .8), y = height(x, z);
-    add(limb, bark, x, y + 1.6 * s, z).scale.set(.28 * s, 3.2 * s, .28 * s);
-    for (const side of [-1, 1]) { const b = add(limb, bark, x + side * .5 * s, y + 3 * s, z); b.scale.set(.12 * s, 1.8 * s, .12 * s); b.rotation.z = -side * .7; }
-    for (let k = 0; k < 6; k++) add(blob, leafMats[i % 4], x + rnd(1.5, -1.5) * s, y + rnd(5, 3.3) * s, z + rnd(1, -1) * s).scale.setScalar(rnd(1.2, .7) * s);
-  });
+  scene.add(foliage);
 
   // Bench
   const wood = std(0x6b4225, .55), iron = std(0x17181d, .35, .85), bench = new T.Group();
@@ -132,7 +167,7 @@ async function start() {
 
   // Tumbling leaves and fireflies
   const leafGeo = new T.PlaneGeometry(.22, .14, 2, 1); leafGeo.attributes.position.setZ(1, .05); leafGeo.attributes.position.setZ(4, .05);
-  const leaves = new T.InstancedMesh(leafGeo, new T.MeshStandardMaterial({ color: 0xd9862b, emissive: 0x3a1804, side: T.DoubleSide }), 90);
+  const leaves = new T.InstancedMesh(leafGeo, new T.MeshStandardMaterial({ color: 0x8db33a, emissive: 0x14200a, side: T.DoubleSide }), 90);
   const seeds = Array.from({ length: 90 }, () => [rnd(14, -14), rnd(7), rnd(10, -20), rnd(6.3)]);
   scene.add(leaves);
   const flies = new T.BufferGeometry();

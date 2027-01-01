@@ -9,7 +9,7 @@ style.textContent = `#book,#highlights{position:relative;perspective:3200px}
 .face::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0005,#fff2 18%,transparent 45%,#0002)}
 .face>*,.still>*{margin:0!important}
 .leaf{will-change:transform}
-#book.folio{padding-block:40px}
+#book.folio{padding-block:14px}
 @media print{#book.folio{padding:0!important}}
 @media screen{#book .pg.solo-right{margin-left:816px}#book .pg.solo-left{margin-right:816px}}
 @media print{.leaf,.still{display:none!important}}`;
@@ -41,8 +41,47 @@ function block(cls, page, ...kids) {
 }
 const face = (cls, page) => block(`face ${cls}`, null, page.copy);
 
+// One sheet swings over the centre fold. Each copy is drawn at full size and scaled, so it cannot resize mid-turn.
+function sheets(box) {
+  const origin = box.getBoundingClientRect();
+  return visible(box).map(node => {
+    const r = node.getBoundingClientRect(), copy = node.cloneNode(true);
+    copy.classList.remove('flip');
+    Object.assign(copy.style, { display: 'block', position: 'absolute', left: '0', top: '0', zoom: '1', transformOrigin: '0 0', transform: `scale(${r.width / 816})` });
+    return { copy, node, x: r.left - origin.left - box.clientLeft + box.scrollLeft, y: r.top - origin.top - box.clientTop + box.scrollTop, w: r.width, h: r.height };
+  });
+}
+function turnBook(box, direction) {
+  box.querySelectorAll('.leaf,.still').forEach(n => n.remove());
+  box.querySelectorAll('.pg').forEach(n => n.style.visibility = '');
+  const before = sheets(box);
+  requestAnimationFrame(() => {
+    const after = sheets(box), next = direction > 0;
+    if (!before.length || !after.length || before[0].node === after[0].node) return;
+    const pick = (list, right) => list.length === 2 ? list[right ? 1 : 0] : list[0];
+    const front = pick(before, next), back = pick(after, !next);
+    const leaf = block('leaf', front, face('', front), face('back', { copy: back.copy }));
+    leaf.style.transformOrigin = next ? 'left center' : 'right center';
+    // a single page hinges on its own edge; a spread hinges on the fold
+    if (before.length === 1 && after.length === 1) leaf.style.transformOrigin = 'left center';
+    const stay = before.length === 2 ? before[next ? 0 : 1] : null;
+    const still = stay && block('still', stay, stay.copy);
+    const hidden = !stay && before.length === 1 && after.length === 2 ? after[next ? 0 : 1].node : null;
+    if (hidden) hidden.style.visibility = 'hidden';
+    if (still) box.append(still);
+    box.append(leaf);
+    const done = () => { leaf.remove(); still?.remove(); if (hidden) hidden.style.visibility = ''; };
+    const single = before.length === 1 && after.length === 1;
+    const frames = single
+      ? [{ transform: 'rotateY(0deg)', opacity: 1 }, { transform: 'rotateY(-120deg)', opacity: 0 }]
+      : [{ transform: 'rotateY(0deg)' }, { transform: `rotateY(${next ? -180 : 180}deg)` }];
+    leaf.animate(frames, { duration: 900, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).finished.then(done, done);
+  });
+}
+
 function turn(box, direction) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (box.id === 'book') return turnBook(box, direction);
   box.querySelectorAll('.leaf,.still').forEach(n => n.remove());
   visible(box).forEach(n => n.style.visibility = '');
   const before = snapshot(box);

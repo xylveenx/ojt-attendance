@@ -42,7 +42,50 @@ export async function workplaceCard(before) {
   };
   next.hidden = true; next.style.marginTop = '8px';
   status.after(where, map, link);
+  const rangeBox = el('div'), rangeLabel = el('label', 'Time-in range in meters (20 to 1000)'), range = el('input', '', 'ojt-input');
+  const saveRange = el('button', 'Save range', 'ojt-btn ojt-btn-outline');
+  range.type = 'number'; range.min = 20; range.max = 1000; range.style.width = '100%';
+  saveRange.type = 'button'; rangeBox.hidden = true;
+  rangeLabel.append(range); const rangeNote = el('p'); rangeNote.setAttribute('role', 'status'); rangeBox.append(rangeLabel, saveRange, rangeNote); link.after(rangeBox);
+  saveRange.onclick = async () => {
+    const meters = Number(range.value);
+    if (!Number.isInteger(meters) || meters < 20 || meters > 1000) { rangeNote.textContent = 'Type a whole number from 20 to 1000.'; return; }
+    saveRange.disabled = true;
+    const { error } = await supabase.rpc('set_radius', { p_radius: meters });
+    rangeNote.textContent = error ? error.message : `Range saved. Interns must be within ${meters} m.`;
+    saveRange.disabled = false;
+  };
   card.append(el('p', 'Tip: in Google Maps, right-click the company building and click the numbers to copy them.'), label, typed, el('br'), next);
+  // Search by name (OpenStreetMap). Runs only on a press, as the free service requires.
+  const findLabel = el('label', 'Or search for your company or address in Cebu'), find = el('input', '', 'ojt-input');
+  const go = el('button', 'Search', 'ojt-btn ojt-btn-outline alt'), found = el('div');
+  find.type = 'search'; find.placeholder = 'Example: Carcar City Hall'; find.style.width = '100%';
+  go.type = 'button'; findLabel.append(find); button.after(findLabel, go, found);
+  async function search() {
+    const q = find.value.trim();
+    if (!q || go.disabled) return;
+    go.disabled = true; found.replaceChildren(el('p', 'Searching…'));
+    try {
+      const reply = await fetch(`https://nominatim.openstreetmap.org/search?${new URLSearchParams({ q, format: 'jsonv2', countrycodes: 'ph', viewbox: '123.25,11.40,124.60,9.40', bounded: 1, limit: 10 })}`);
+      if (!reply.ok) throw new Error();
+      // The box around Cebu also touches its neighbours, so leave those out
+      const places = (await reply.json()).filter(p => !/\b(Bohol|Negros|Leyte)\b/.test(p.display_name));
+      found.replaceChildren(...(places.length ? places.map(p => {
+        const pick = el('button', p.display_name, 'ojt-btn ojt-btn-outline alt');
+        pick.type = 'button'; pick.style.cssText = 'display:block;width:100%;margin-top:8px;text-align:left';
+        pick.onclick = async () => {
+          if (!confirm(`Set this as the workplace?\n\n${p.display_name}`)) return;
+          pick.disabled = true;
+          try { await store(Number(p.lat), Number(p.lon), 0); found.replaceChildren(); note.textContent = 'Workplace saved. Check the pin on the map.'; await show(); }
+          catch (e) { note.textContent = e.message; pick.disabled = false; }
+        };
+        return pick;
+      }) : [el('p', 'Nothing found in Cebu. Try the street or town, or type the coordinates below.')]), el('small', 'Search data © OpenStreetMap contributors'));
+    } catch { found.replaceChildren(el('p', 'Search is not available. Check your internet and try again.')); }
+    go.disabled = false;
+  }
+  go.onclick = search;
+  find.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); search(); } };
   next.onclick = () => { location.hash = ''; };
   addEventListener('hashchange', view);
   before.before(card);
@@ -52,9 +95,10 @@ export async function workplaceCard(before) {
     status.textContent = error ? `Could not check: ${error.message}`
       : data.length ? `✓ Saved on ${new Date(data[0].updated_at).toLocaleDateString('en-PH', { dateStyle: 'medium' })}` : '⚠ Not set yet';
     const spot = !error && data[0]?.lat != null ? data[0] : null;
-    where.hidden = link.hidden = map.hidden = !spot;
+    where.hidden = link.hidden = map.hidden = rangeBox.hidden = !spot;
     if (spot) {
       const { lat, lng } = spot, d = 0.002;
+      range.value = spot.radius_m ?? '';
       where.textContent = `Coordinates: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
       link.href = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
       map.src = `https://www.openstreetmap.org/export/embed.html?bbox=${lng - d},${lat - d},${lng + d},${lat + d}&layer=mapnik&marker=${lat},${lng}`;

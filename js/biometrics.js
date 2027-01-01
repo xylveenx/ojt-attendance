@@ -26,6 +26,7 @@ export async function enrollPasskey() {
   const { error } = await supabase.auth.registerPasskey();
   if (error && !/previously.?registered|already registered/i.test(`${error.code} ${error.message}`)) throw error;
   await saveOwn({ has_passkey: true });
+  localStorage.setItem('fp', user.id); // turns on fingerprint lock and login on this device
 }
 export async function enrollFace() {
   const descriptor = await captureDescriptor();

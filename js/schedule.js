@@ -1,6 +1,7 @@
 import { supabase } from './supabase-client.js';
 import { $, say, getProfile } from './auth.js';
-import { next, when } from './reminders.js';
+import { next, when, remindTimes, installed } from './reminders.js';
+import { swr } from './cache.js';
 
 const el = (tag, text = '', className = '') => Object.assign(document.createElement(tag), { textContent: text, className });
 const me = await getProfile();
@@ -14,8 +15,13 @@ state();
 $('allow').onclick = async () => { await window.Notification?.requestPermission(); state(); };
 
 async function load() {
-  const { data, error } = await supabase.from('schedules').select('*');
-  if (error) return say(`Could not load: ${error.message}`);
+  await swr(`schedules:${me.id}`, async () => {
+    const { data, error } = await supabase.from('schedules').select('*');
+    if (error) throw error;
+    return data;
+  }, draw).catch(e => say(`Could not load: ${e.message}`));
+}
+function draw(data) {
   const rows = data.map(s => ({ ...s, at: next(s) })).filter(s => s.at).sort((a, b) => a.at - b.at);
   $('list').replaceChildren(...rows.map(s => {
     const card = el('div', '', 'card');
@@ -51,3 +57,23 @@ $('form').onsubmit = async e => {
   e.target.reset(); say(message, true); load();
 };
 load();
+
+// Students choose when to be reminded to time in and out
+if (me?.role === 'student') {
+  const card = el('form', '', 'card'), note = el('p'), saved = remindTimes();
+  note.setAttribute('role', 'status');
+  card.append(el('h2', '⏰ Time in and out reminders'), el('p', 'Pick when to be reminded. Clear a time to turn it off.'));
+  const inputs = Object.entries({ am_in: 'Morning time in', am_out: 'Morning time out', pm_in: 'Afternoon time in', pm_out: 'Afternoon time out' }).map(([slot, text]) => {
+    const label = el('label', text), input = Object.assign(el('input'), { type: 'time', name: slot, value: saved[slot] });
+    label.append(input); card.append(label);
+    return input;
+  });
+  card.append(el('button', 'Save reminder times'), note);
+  card.onsubmit = e => {
+    e.preventDefault();
+    try { localStorage.setItem('remind-times', JSON.stringify(Object.fromEntries(inputs.map(i => [i.name, i.value])))); note.textContent = 'Saved on this device.'; }
+    catch { note.textContent = 'Could not save on this device.'; }
+  };
+  if (!installed()) card.replaceChildren(el('h2', '⏰ Time in and out reminders'), el('p', 'Install the app (Get app button), then open it to use reminders.'));
+  $('form').before(card);
+}

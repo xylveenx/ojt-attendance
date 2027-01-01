@@ -29,10 +29,16 @@ export async function guard(button, task) {
   button.disabled = false;
 }
 
-export async function getProfile() {
+let refreshed = false;
+export async function getProfile(fresh = false) {
   const { data: { session } } = await supabase.auth.getSession();
   const saved = JSON.parse(localStorage.getItem('profile') || 'null');
   if (!session) return navigator.onLine ? null : saved;
+  // Same account as last time: answer at once and check the server in the background
+  if (!fresh && saved?.id === session.user.id) {
+    if (!refreshed) { refreshed = true; getProfile(true).catch(() => {}); }
+    return saved;
+  }
   const { data, error } = await supabase.from('profiles')
     .select('id,student_id,full_name,email,role,major,has_face,has_passkey')
     .eq('id', session.user.id).single();
@@ -46,6 +52,7 @@ export async function getProfile() {
 export async function goHome() {
   const p = await getProfile();
   if (!p) throw fail('Please log in.');
+  sessionStorage.setItem('unlocked', '1'); // just logged in, do not lock right away
   location.replace(home(p.role));
 }
 export async function requireRole(role) {
@@ -69,5 +76,6 @@ export async function loginWithPassword(identifier, password) {
 export async function logout() {
   await supabase.auth.signOut({ scope: 'local' });
   localStorage.removeItem('profile');
+  Object.keys(localStorage).filter(k => k.startsWith('c:')).forEach(k => localStorage.removeItem(k)); // saved records
   location.replace('login.html');
 }

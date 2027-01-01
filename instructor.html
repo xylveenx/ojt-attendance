@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><style>@view-transition{navigation:auto}@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Coordinator dashboard | CTU San Fernando - Extension Campus</title>
 <meta name="description" content="OJT attendance, daily time record and journal for CTU San Fernando - Extension Campus.">
@@ -11,9 +11,9 @@
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/vibrant.css">
 </head>
-<body data-bg-mode="ambient" hidden>
-<p style="text-align:center"><a class="ojt-btn ojt-btn-primary" style="display:inline-block;text-decoration:none" href="supervisor.html"><span class="li li-clipboard-list" aria-hidden="true"></span> Placements and flagged days</a> <a class="ojt-btn ojt-btn-outline" style="display:inline-block;text-decoration:none" href="map.html"><span class="li li-map-pin" aria-hidden="true"></span> Time-in map</a></p>
+<body hidden>
 <header>
   <div class="logo">Logo</div><!-- replace with <img src="assets/logo.png" width="52" alt="CTU logo"> -->
   <h1>OJT Attendance System<small>Cebu Technological University, San Fernando - Extension Campus</small></h1>
@@ -36,7 +36,7 @@
 <table><thead><tr><th>ID Number</th><th>Full Name</th><th>Email</th><th>Biometrics</th><th>Date Registered</th></tr></thead><tbody id="rows-BIT-CT"></tbody></table></section>
 </div>
 </main>
-<script type="module" src="js/shell.js"></script>
+<script type="module" async blocking="render" src="js/shell.js"></script>
 <script type="module">
 import './js/instructor.js';
 </script>

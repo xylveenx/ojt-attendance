@@ -1,0 +1,93 @@
+/* Login and register only: split layout, wavy panel, readable cards */
+:root[data-theme] body main .card.card{background:#fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+:root[data-theme=dark] body main .card.card{background:#15171e!important}
+:root body main>.hero{animation:none}
+:root body main>.hero h2{color:#fff!important}
+
+@media (min-width:800px){
+  :root body main{max-width:1040px;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
+  :root body main>.hero{position:sticky;top:16px;min-height:calc(100svh - 150px);padding:32px 15% 32px 32px;border:0;
+    display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H90C72 22 106 42 93 63S78 88 92 100H0Z'/%3E%3C/svg%3E") 0 0/100% 100%;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H90C72 22 106 42 93 63S78 88 92 100H0Z'/%3E%3C/svg%3E") 0 0/100% 100%}
+  /* register: picture moves to the right, wave faces left */
+  :root body[data-page=register] main>.hero{order:2;padding:32px 32px 32px 15%;
+    -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M100 0H10C28 22-6 42 7 63S22 88 8 100H100Z'/%3E%3C/svg%3E");
+    mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M100 0H10C28 22-6 42 7 63S22 88 8 100H100Z'/%3E%3C/svg%3E")}
+}
+
+/* Keep text clear of the wavy edge, and give About us its full width */
+:root body main>.hero>a{align-self:stretch;flex:none;padding:0 16px}
+:root body main>.hero>ul{align-self:stretch}
+@media (min-width:800px){
+  :root body[data-page=login] main>.hero{padding:40px 22% 40px 32px!important}
+  :root body[data-page=register] main>.hero{padding:40px 32px 40px 22%!important}
+}
+
+/* Fit the screen. Computer: one screen, no page scroll */
+@media (min-width:800px){
+  :root body{padding-bottom:0}
+  :root body main{height:100vh;height:100svh;min-height:0;margin-block:0;padding-block:16px;align-content:stretch;align-items:stretch;grid-template-rows:minmax(0,1fr)}
+  :root body main>.hero{position:relative;top:0;min-height:0;height:100%;overflow:auto;justify-content:safe center;padding-block:20px!important}
+  :root body main>.card,:root body main>.panel{min-height:0;height:100%;overflow:auto;justify-content:safe center}
+  :root body main>.panel{scrollbar-width:thin}
+}
+/* Short laptop screens: tighter spacing, same look */
+@media (min-width:800px) and (max-height:760px){
+  :root body main>.hero img{width:56px;height:56px}
+  :root body main>.hero h2{font-size:1.55rem;margin:8px 0 2px}
+  :root body main>.hero p{margin:4px 0}
+  :root body main>.hero .clock{font-size:1.8rem;line-height:1.2}
+  :root body main>.hero ul{margin-top:8px}
+  :root body main>.hero li{margin-top:6px;padding:6px 12px;font-size:.92rem}
+  :root body main>.hero>a{min-height:40px;margin-top:8px}
+  :root body main .card.card{padding:14px 20px}
+  :root body main .card label{margin-top:8px}
+  :root body main .card :is(input:not([type=checkbox],[type=radio]),select){min-height:40px;padding-block:6px}
+  :root body main .card button{min-height:42px;margin-top:8px}
+  :root body main .card .or{margin:10px 0 6px}
+  :root body main .card a.register{min-height:44px}
+}
+/* Phone: one column, nothing cut off sideways */
+@media (max-width:799px){
+  :root body main{width:100%;max-width:520px;grid-template-columns:minmax(0,1fr);gap:12px;padding:64px 12px 84px;align-content:start}
+  :root body main>*{min-width:0}
+  :root body main>.hero{padding:16px}
+  :root body main>.hero img{width:52px;height:52px}
+  :root body main>.hero h2{font-size:1.35rem;margin:8px 0 2px}
+  :root body main>.hero p{margin:4px 0}
+  :root body main>.hero .clock{font-size:1.6rem}
+  :root body main>.hero ul{display:none}
+  :root body main .card.card{padding:18px 16px}
+}
+
+/* Full screen split, like the reference: background on one side, wavy form panel on the other */
+@media (min-width:800px){
+  :root body main{max-width:none;width:100%;margin:0;padding:0;gap:0;grid-template-columns:1fr 1fr}
+  :root body[data-page] main>.hero{height:100%;border:0;border-radius:0;box-shadow:none;overflow:hidden auto;align-items:center;text-align:left;
+    padding:24px max(24px,calc((100% - 420px)/2))!important;-webkit-mask:none;mask:none;backdrop-filter:none;
+    background:rgba(40,6,14,.55)!important}
+  :root body main>.hero>*{width:100%;max-width:420px}
+  :root body main>.hero>img{width:72px}
+  :root body main>.hero>i{display:none}
+
+  :root body[data-page=login] main>.card.card,:root body[data-page=register] main>.panel{
+    height:100%;margin:0;border:0;border-radius:0;box-shadow:none;overflow:hidden auto;scrollbar-width:none;justify-content:safe center}
+  :root body[data-page=login] main>.card.card{padding:24px 8% 24px 19%;
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M100 0H10C28 22-6 42 7 63S22 88 8 100H100Z'/%3E%3C/svg%3E") 0 0/100% 100%;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M100 0H10C28 22-6 42 7 63S22 88 8 100H100Z'/%3E%3C/svg%3E") 0 0/100% 100%}
+  :root body[data-page=login] main>.card>*{width:100%;max-width:420px;margin-inline:auto}
+
+  :root body[data-page=register] main>.panel{display:flex;flex-direction:column;padding:24px 19% 24px 8%;background:#fff;
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H90C72 22 106 42 93 63S78 88 92 100H0Z'/%3E%3C/svg%3E") 0 0/100% 100%;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H90C72 22 106 42 93 63S78 88 92 100H0Z'/%3E%3C/svg%3E") 0 0/100% 100%}
+  :root[data-theme=dark] body[data-page=register] main>.panel{background:#15171e}
+  :root body[data-page=register] main>.panel>*{flex:none;width:100%;max-width:420px;margin-inline:auto}
+  :root[data-theme] body[data-page=register] main .panel .card.card{background:transparent!important;border:0;box-shadow:none;padding:8px 0}
+}
+
+/* One even tint behind both halves, so it follows the wave with no straight edge */
+@media (min-width:800px){
+  :root body[data-page] main{background:rgba(40,6,14,.5)!important}
+  :root body[data-page] main>.hero{background:transparent!important}
+}

@@ -1,0 +1,165 @@
+/* One calm look for every screen: CTU maroon, a little gold, flat cards. Printed forms are untouched. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+:root{--brand:#6b1422}
+:root[data-theme=dark]{--brand:#f0a9b2}
+@media screen{
+:root{--v1:var(--brand);--v2:var(--brand);--v3:var(--brand);--v4:var(--brand);--v5:var(--brand);--v6:var(--brand);--grad:linear-gradient(#6b1422,#6b1422)}
+:root body,:root body *:not(#book,#book *,.f48,.f48 *,.sheet,.sheet *,.leaflet-container *){font-family:Inter,system-ui,sans-serif!important}
+:root :is(.ojt-header,body>header){background:#5c101d;color:#fff8ef;border-bottom:3px solid #c7821a}
+:root :is(h1,h2){letter-spacing:-.01em;font-weight:700}
+:root body main label:not(#x){color:inherit!important}
+:root nav.row{gap:4px!important;padding:4px;border-radius:12px}
+:root nav.row a{padding:8px 14px;border-radius:8px;color:var(--brand);text-decoration:none}
+:root nav.row a:hover{background:#8a1c2c1a}
+:root .tabbar a{color:var(--color-text-muted,#6b5c57)}
+:root :is(nav.row a[aria-current=true],#tabs button[aria-pressed=true],.tabbar a[aria-current=true],.ojt-nav-btn.active){background:#6b1422;border-color:transparent;color:#fff}
+:root .ojt-nav-btn{border-radius:8px}
+:root :is(.ojt-btn-primary,#timeBtn,#printBtn,.card button.full){background:#6b1422;border-color:#6b1422;color:#fff;border-radius:10px;min-height:48px}
+:root button{transition:filter .15s}:root button:hover:not(:disabled){filter:brightness(1.1)}
+:root table.tbl th{color:var(--color-text-muted,#6b5c57);font-size:.85rem}
+}
+
+/* Admin users */
+#users button.idtile{border-radius:14px!important;border:1px solid var(--color-border,#e2d5c5)!important;background:var(--color-surface,#fff)!important;color:var(--color-text,#231917)!important;box-shadow:none!important}
+#users button.idtile:hover{border-color:var(--brand)!important}
+#users .role-head{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:10px 4px 0;padding:0;border:0;font-size:1.1rem;color:var(--color-text)}
+#users .role-head::before{content:'';width:6px;height:22px;border-radius:9px;background:var(--tone)}
+#users .role-head span{padding:1px 11px;border:1px solid var(--tone);border-radius:99px;font-size:.85rem}
+#users .role-head::after{content:'';flex:1;height:1px;background:var(--color-border)}
+#users .role-none{grid-column:1/-1;text-align:center}
+
+/* Polish: screen only, printed forms untouched */
+@media screen{
+:root main .card{border-radius:14px;padding:20px;box-shadow:0 1px 3px #3c1e0f14}
+:root main :is(input:not([type=checkbox],[type=radio]),select,textarea){border-radius:10px;min-height:44px}
+:root :is(a,button,input,select,textarea):focus-visible{outline:3px solid #c7821a;outline-offset:2px}
+:root main h2{line-height:1.25;margin-bottom:12px}
+:root main p{line-height:1.55}
+.week-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.week-grid figure{margin:0;font-size:.8rem;text-align:center}
+.week-grid img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px}
+.week-grid p{grid-column:1/-1}
+:root #book.folio,:root #folioBar{background:transparent}
+:root #folioBar button,:root #folioBar select{box-shadow:0 2px 10px #0005}
+:root #folioBar #where{background:#182d25cc;color:#fff;padding:8px 14px;border-radius:99px}
+}
+#book .photos img{aspect-ratio:4/3;object-fit:cover}
+
+
+/* Signed-in pages use the whole width, for interns, supervisors and the coordinator */
+@media screen{
+.ojt-app main:not(.auth){max-width:none!important;width:100%!important;margin:0!important;padding-inline:16px}
+:root main .card:has(#month){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;padding:16px;margin-bottom:12px;background:var(--color-surface);border:1px solid var(--color-border)}
+:root main .card:has(#month)>:not(label){grid-column:1/-1;margin:0}
+:root main .card:has(#month)>label{margin:0}
+}
+
+/* Log out lives in the side menu, on computers too */
+.ojt-nav .nx-logout{display:block;flex:none}
+
+/* Intern profile tab: calm, formal layout */
+@media screen{
+:root main:has(#profileTab:not([hidden])) .card:has(#msg:empty){display:none}
+:root main #profileTab:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px;width:100%;max-width:1040px;margin:0 auto}
+:root main #profileTab>.card{margin:0;padding:24px 28px;border:1px solid var(--color-border,#e2d5c5);border-radius:16px;background:var(--color-surface,#fff);box-shadow:0 8px 24px #3c1e0f12}
+:root main #profileTab>.card:first-child,:root main #profileForm{grid-column:1/-1}
+:root main #profileTab>.card:first-child{padding:0 0 22px;overflow:hidden}
+:root main #profileTab #cover{height:160px!important;border-radius:0!important;border-bottom:3px solid #c7821a}
+:root main #profileTab #cover:not([style*="url("]){background-image:radial-gradient(circle at 85% 0,#c7821a59,transparent 45%),linear-gradient(135deg,#7d1a2c,#430b16)!important}
+:root main #avatar{display:block;width:116px;height:116px;margin:-58px 0 0 28px!important;border:4px solid var(--color-surface,#fff);box-shadow:0 0 0 2px #c7821a,0 8px 18px #0003}
+:root main #pname{margin:14px 28px 2px;font-size:1.6rem}
+:root main #pinfo{margin:0 28px;color:var(--color-text-muted,#6b5c57)}
+:root main #name{display:none}
+:root main #profileTab>.card:nth-child(2)::before{content:'Student Details'}
+:root main #profileTab>.card:nth-child(3)::before{content:'Face & Passkey'}
+:root main #profileForm::before{content:'Edit Profile'}
+:root main #profileTab>.card:nth-child(n+2)::before{display:block;grid-column:1/-1;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--color-border,#e2d5c5);font-size:1.1rem;font-weight:700;color:var(--brand)}
+:root main #profileTab dl{display:grid;grid-template-columns:auto 1fr;gap:0;margin:0}
+:root main #profileTab :is(dt,dd){margin:0;padding:11px 0;border-bottom:1px solid var(--color-border,#eee3d6)}
+:root main #profileTab dt{padding-right:24px;font-weight:500;color:var(--color-text-muted,#6b5c57)!important}
+:root main #profileTab dd{font-weight:600}
+:root main #profileTab :is(dt,dd):nth-last-of-type(1){border-bottom:0}
+:root main #profileTab .choice{align-items:flex-start;font-size:.9rem;line-height:1.5;color:var(--color-text-muted,#6b5c57)!important}
+:root main #profileForm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px 20px;align-content:start}
+:root main #profileForm label{margin:0;font-size:.9rem}
+:root main #profileForm input{width:100%;margin-top:6px}
+:root main #profileForm button{grid-column:1/-1;justify-self:end;min-width:180px;min-height:46px;background:#6b1422;border-color:#6b1422;color:#fff;border-radius:10px}
+}
+@media screen and (max-width:600px){
+:root main #profileTab>.card{padding:18px}
+:root main #profileTab>.card:first-child{padding:0 0 18px;text-align:center}
+:root main #avatar{margin:-58px auto 0!important}
+:root main #profileForm button{justify-self:stretch}
+}
+
+/* Facebook-style photo header */
+@media screen{
+:root main #profileTab>.card:first-child{display:grid;grid-template-columns:auto 1fr;column-gap:18px;align-content:start}
+:root main .fb-cover{grid-column:1/-1;position:relative}
+:root main #profileTab #cover{height:220px!important;background-position:center;background-size:cover}
+:root main .fb-pic{grid-column:1;grid-row:2/4;position:relative;justify-self:start;align-self:start;margin:-58px 0 0 28px}
+:root main .fb-pic #avatar{width:148px;height:148px;margin:0!important}
+:root main #profileTab>.card:first-child #pname{grid-column:2;align-self:end;margin:16px 24px 0 0}
+:root main #profileTab>.card:first-child #pinfo{grid-column:2;align-self:start;margin:4px 24px 0 0}
+:root main :is(.fb-btn,.fb-cam){position:absolute;display:flex;align-items:center;justify-content:center;gap:8px;margin:0;cursor:pointer;background:#fff;color:#231917!important;box-shadow:0 2px 8px #0005}
+:root main .fb-btn{right:14px;bottom:14px;padding:8px 14px;border-radius:8px;font-size:.9rem}
+:root main .fb-cam{right:4px;bottom:8px;width:40px;height:40px;border-radius:50%;background:#eee6dc;border:3px solid var(--color-surface,#fff)}
+:root main :is(.fb-btn,.fb-cam):focus-within{outline:3px solid #c7821a;outline-offset:2px}
+:root main :is(.fb-btn,.fb-cam) input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;opacity:0;cursor:pointer}
+}
+@media screen and (max-width:600px){
+:root main #profileTab>.card:first-child{grid-template-columns:1fr}
+:root main #profileTab #cover{height:150px!important}
+:root main .fb-pic{grid-row:auto;justify-self:center;margin:-60px 0 0}
+:root main .fb-pic #avatar{width:120px;height:120px}
+:root main #profileTab>.card:first-child :is(#pname,#pinfo){grid-column:1;margin-inline:16px}
+:root main .fb-btn b{display:none}
+}
+
+/* Face and passkey status: quiet text with a small mark instead of a pill */
+@media screen{
+:root main #profileTab :is(#faceState,#keyState){display:flex;align-items:center;justify-self:stretch;gap:8px;margin:0;padding:11px 0;border:0;border-bottom:1px solid var(--color-border,#eee3d6);border-radius:0;background:none}
+:root main #profileTab #keyState{border-bottom:0}
+:root main #profileTab :is(#faceState,#keyState)::before{content:'';flex:none;width:18px;height:18px;border:1.5px solid #a8998f;border-radius:50%}
+:root main #profileTab :is(#faceState,#keyState)[data-on="1"]::before{content:'✓';display:grid;place-items:center;border:0;background:#1f6b3a;color:#fff;font-size:.7rem}
+}
+
+/* Side menu: each button has its own colored bottom line */
+:root .ojt-nav .ojt-nav-links{gap:6px}
+:root .ojt-nav .ojt-nav-links a.ojt-nav-btn{flex:none;border:0;border-bottom:3px solid var(--mc,#f5b301);border-radius:10px}
+:root .ojt-nav .ojt-nav-btn.active::before{display:none}
+.ojt-nav-links a:nth-of-type(1){--mc:#f5b301}
+.ojt-nav-links a:nth-of-type(2){--mc:#ef4444}
+.ojt-nav-links a:nth-of-type(3){--mc:#3b82f6}
+.ojt-nav-links a:nth-of-type(4){--mc:#22c55e}
+.ojt-nav-links a:nth-of-type(5){--mc:#a855f7}
+.ojt-nav-links a:nth-of-type(6){--mc:#f97316}
+.ojt-nav-links a:nth-of-type(7){--mc:#06b6d4}
+.ojt-nav-links a:nth-of-type(8){--mc:#ec4899}
+.ojt-nav-links a:nth-of-type(9){--mc:#84cc16}
+.ojt-nav-links a:nth-of-type(10){--mc:#6366f1}
+.ojt-nav-links a:nth-of-type(11){--mc:#14b8a6}
+.ojt-nav-links a:nth-of-type(12){--mc:#d946ef}
+.ojt-nav-links a:nth-of-type(13){--mc:#a16207}
+.ojt-nav-links a:nth-of-type(14){--mc:#64748b}
+:root .ojt-nav .nx-logout{border:0;border-bottom:3px solid #be123c;border-radius:10px}
+/* Colored line shows only on the clicked button (current page) or while pressed */
+:root .ojt-nav :is(.ojt-nav-links a.ojt-nav-btn:not(.active,:active),.nx-logout:not(:active)){border-bottom-color:transparent}
+/* The older maroon highlight rule made the line transparent on the current page */
+:root .ojt-nav .ojt-nav-links a.ojt-nav-btn.active{border-bottom-color:var(--mc,#f5b301)!important}
+
+/* Menu transitions: header and menu stay still, only the page content fades and rises in */
+@view-transition{navigation:auto}
+.ojt-header{view-transition-name:nx-header}
+.ojt-nav{view-transition-name:nx-menu}
+.tabbar{view-transition-name:nx-tabs}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
+/* Show the menu right away while a page is still checking the login */
+body[hidden]:has(.ojt-nav){display:block!important}
+body[hidden] .ojt-app main{visibility:hidden}
+@keyframes nx-enter{from{opacity:0;transform:translateY(14px);filter:blur(6px)}}
+body:not([hidden]) .ojt-app:has(.ojt-nav) main :is(:scope>*,section>*,.home-grid>*){animation:nx-enter .4s ease-out backwards}
+body:not([hidden]) .ojt-app main :is(:scope>*,section>*,.home-grid>*):nth-child(2){animation-delay:.07s}
+body:not([hidden]) .ojt-app main :is(:scope>*,section>*,.home-grid>*):nth-child(3){animation-delay:.14s}
+body:not([hidden]) .ojt-app main :is(:scope>*,section>*,.home-grid>*):nth-child(n+4){animation-delay:.21s}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}.ojt-app main *{animation:none!important}}

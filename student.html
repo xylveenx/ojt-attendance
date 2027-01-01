@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><style>@view-transition{navigation:auto}@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trainee home | CTU San Fernando - Extension Campus</title>
 <meta name="description" content="OJT attendance, daily time record and journal for CTU San Fernando - Extension Campus.">
@@ -11,9 +11,9 @@
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/vibrant.css">
 </head>
 <body hidden>
-<p style="text-align:center"><a class="ojt-btn ojt-btn-primary" style="display:inline-block;text-decoration:none" href="records.html#resume">Resume and application letter</a></p>
 
 <header>
   <div class="logo">Logo</div><!-- replace with <img src="assets/logo.png" width="52" alt="CTU logo"> -->
@@ -22,7 +22,7 @@
 <nav class="row" style="justify-content:center;gap:18px;padding:12px;margin-bottom:34px;background:#fff"><a href="records.html#dtr">Time record</a><a href="records.html#journal">Journal</a><a href="records.html#weekly">Weekly</a><a href="records.html#meeting">Meetings</a><a href="records.html#eval">Evaluation</a></nav>
 <main class="">
 </main>
-<script type="module" src="js/shell.js"></script>
+<script type="module" async blocking="render" src="js/shell.js"></script>
 <script type="module">
 import { requireRole } from './js/auth.js';
 await requireRole('student');

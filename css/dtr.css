@@ -1,0 +1,27 @@
+/* :is(.f48,#_) outranks the page's own table and heading rules */
+:is(.f48,#_){flex:1;min-width:0;max-width:90mm;margin:0 auto;background:#fff;color:#000;font:8.5pt/1.3 Calibri,Carlito,Arial,sans-serif;text-align:left}
+:is(.f48,#_) *{box-sizing:border-box;color:#000}
+:is(.f48,#_) .no{font-size:7pt}
+:is(.f48,#_) h3{margin:10px 0 14px;font:700 13pt Calibri,Carlito,Arial,sans-serif;text-align:center;text-transform:none}
+:is(.f48,#_) h3::after{content:'';display:block;width:11mm;margin:1px auto 0;border-top:2px solid #000}
+:is(.f48,#_) p{margin:2px 0;white-space:normal}
+:is(.f48,#_) .c{text-align:center}:is(.f48,#_) .r{text-align:right;margin-right:6mm}
+:is(.f48,#_) .name{min-height:13pt;text-align:center;font-weight:700;text-transform:uppercase;border-bottom:1px dashed #000}
+:is(.f48,#_) u{display:inline-block;min-width:12mm;text-align:center;text-decoration:none;border-bottom:1px solid #000}
+:is(.f48,#_) u.w{min-width:36mm}
+:is(.f48,#_) .hours{display:flex;justify-content:space-between;gap:6px;margin:2px 0 4px}
+:is(.f48,#_) table{width:100%;table-layout:fixed;border-collapse:collapse;border-block:2px solid #000;margin:0}
+:is(.f48,#_) col.day{width:11%}:is(.f48,#_) col.g{width:3px}
+:is(.f48,#_) :is(th,td){position:static;height:4mm;padding:0;border:0;border-bottom:1px dashed #000;border-left:1px solid #000;background:none;text-align:center;font-size:8pt;white-space:nowrap}
+:is(.f48,#_) tr>:first-child{border-left:0}
+:is(.f48,#_) tbody th{font-weight:400;text-align:right;padding-right:2px}
+:is(.f48,#_) thead th{border-bottom:1px solid #000;font-weight:700}
+:is(.f48,#_) .sub th{font-size:6pt;font-style:italic;line-height:1.1;height:8mm}
+:is(.f48,#_) .gap{border-left:1px solid #000;border-right:0}
+:is(.f48,#_) tbody tr:hover{background:none}
+:is(.f48,#_) .total{display:flex;gap:6px;padding:4px 0 2px 11%;border-bottom:2px solid #000}
+:is(.f48,#_) .total span{flex:1;text-align:right;border-bottom:1px solid #000}
+:is(.f48,#_) .cert{margin:5px 0;text-indent:1.5em}
+:is(.f48,#_) .sign{height:8mm;margin-left:25%;border-bottom:1px solid #000}
+:is(.f48,#_) .thick{margin-left:0;padding-left:25%;height:7mm;border-bottom:0;background:linear-gradient(#000,#000) bottom right/75% 1px no-repeat}
+:is(.f48,#_) .thick+.sign{margin-top:0;border-top:2px solid #000;height:12mm}

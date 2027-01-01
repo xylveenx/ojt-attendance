@@ -1,17 +1,17 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><style>@view-transition{navigation:auto}@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Time-in map | CTU San Fernando - Extension Campus</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="css/style.css">
 <style>#map{height:65vh;min-height:320px;border-radius:12px;z-index:0}</style>
 <script>document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');</script>
+<link rel="stylesheet" href="css/vibrant.css">
 </head>
 <body data-bg-mode="ambient">
-<main style="max-width:900px;margin:24px auto;padding:0 14px">
-  <a class="ojt-btn ojt-btn-outline" style="display:inline-block;text-decoration:none" href="instructor.html">← Back to dashboard</a>
+<main class="wide">
   <div class="card">
     <h2>Time-in map</h2>
     <label>Date <input type="date" id="date"></label>
@@ -20,10 +20,11 @@
   </div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script type="module" async blocking="render" src="js/shell.js"></script>
 <script type="module">
 import { supabase } from './js/supabase-client.js';
 import { $, say, getProfile } from './js/auth.js';
-import './js/doodles.js';
+
 
 const me = await getProfile();
 if (!me) location.replace('login.html');
@@ -35,6 +36,7 @@ async function start() {
   const map = L.map('map').setView([10.162, 123.708], 14); // San Fernando, Cebu
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
   const pins = L.layerGroup().addTo(map);
+  new ResizeObserver(() => map.invalidateSize()).observe($('map'));
 
   const { data: fence } = await supabase.from('geofence').select('*').maybeSingle();
   if (fence?.enabled) {

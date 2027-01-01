@@ -27,6 +27,28 @@ button,.pick{display:inline-block;margin:8px 3px 0;padding:8px 10px;font:600 .85
 @media(max-width:560px){main{padding:8px}.box{padding:12px}.grid{gap:6px}.who{padding:8px 3px}
 .who img,.who .none{width:100%;max-width:72px;height:auto;aspect-ratio:1}.who b{font-size:.8125rem;overflow-wrap:anywhere}button,.pick{padding:6px 4px;font-size:.8125rem;min-height:40px}}
 </style>
+<style>
+/* Clean theme and colour-coded labels. Remove the <link> to undo. */
+:root{--color-bg:#F7F8FA;--color-surface:#fff;--color-surface-alt:#F0F2F5;--color-border:#E1E4EA;--color-text:#1F2430;--color-text-muted:#5D6574;
+--c1:#8A1C2C;--c2:#8a5a00;--c3:#9f1d35;--c4:#9A5B00;--c5:#7a4a12;--c6:#6b1422}
+:root[data-theme=dark]{--color-bg:#14161B;--color-surface:#1D2027;--color-surface-alt:#262A33;--color-border:#363B47;--color-text:#ECEEF2;--color-text-muted:#AAB1BF;
+--c1:#F09AA6;--c2:#f0be6b;--c3:#fda4af;--c4:#F0BE6B;--c5:#e8b56a;--c6:#f6d08a}
+body{background:var(--color-bg);color:var(--color-text)}
+.card{border-color:var(--color-border);border-radius:12px;box-shadow:none}
+.ojt-home-card,.tbl-wrap{border-radius:12px;box-shadow:none}
+input:not([type=radio],[type=checkbox]),select,textarea{background:var(--color-surface);border:1px solid var(--color-border);border-radius:8px}
+label{--lc:var(--c1);color:var(--lc)}
+label:nth-of-type(6n+2){--lc:var(--c2)}label:nth-of-type(6n+3){--lc:var(--c3)}label:nth-of-type(6n+4){--lc:var(--c4)}
+label:nth-of-type(6n+5){--lc:var(--c5)}label:nth-of-type(6n){--lc:var(--c6)}
+label :is(input,select,textarea){color:var(--color-text);border-left:4px solid var(--lc)!important}
+label.choice{color:var(--color-text)}
+.ojt-nav-links>*{border-left-color:var(--c1)}
+.ojt-nav-links>:nth-child(6n+2){border-left-color:var(--c2)}.ojt-nav-links>:nth-child(6n+3){border-left-color:var(--c3)}
+.ojt-nav-links>:nth-child(6n+4){border-left-color:var(--c4)}.ojt-nav-links>:nth-child(6n+5){border-left-color:var(--c5)}.ojt-nav-links>:nth-child(6n){border-left-color:var(--c6)}
+.home-grid>:nth-child(n+2){border-top:4px solid var(--c2)}.home-grid>:nth-child(3n){border-top-color:var(--c3)}.home-grid>:nth-child(3n+4){border-top-color:var(--c4)}
+dt:nth-of-type(3n+1){color:var(--c1)}dt:nth-of-type(3n+2){color:var(--c2)}dt:nth-of-type(3n){color:var(--c3)}
+</style>
+<link rel="stylesheet" href="css/vibrant.css">
 </head>
 <body>
 <main>

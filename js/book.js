@@ -1,6 +1,7 @@
 import { supabase } from './supabase-client.js';
 import { $, say, guard, getProfile, MAJORS } from './auth.js';
 import { layout } from './preview.js';
+import { dtrForm } from './dtr.js';
 
 const me = await getProfile().catch(() => null);
 const ok = ({ data, error }) => { if (error) throw Object.assign(new Error(error.message), { friendly: true }); return data; };
@@ -27,17 +28,8 @@ function table(head, rows) {
   return t;
 }
 function dtrSheet(month, rows, name) {
-  const [y, m] = month.split('-').map(Number);
-  const days = Array.from({ length: new Date(y, m, 0).getDate() }, (_, i) => {
-    const r = rows.find(x => x.day === `${month}-${String(i + 1).padStart(2, '0')}`) || {};
-    return [i + 1, hm(r.am_in), hm(r.am_out), hm(r.pm_in), hm(r.pm_out), r.day ? worked(r).toFixed(2) : ''];
-  });
   const box = el('div', '', 'dtr');
-  box.append(el('i', 'Civil Service Form No. 48'), el('h2', 'Daily Time Record'), el('p', `${name}\n${monthName(month)}`, 'center'),
-    table(['Day', 'AM in', 'AM out', 'PM in', 'PM out', 'Hours'], days),
-    el('p', `Total hours: ${rows.reduce((s, r) => s + worked(r), 0).toFixed(2)}`),
-    el('p', 'I certify on my honor that the above is a true and correct report of the hours of work performed.'),
-    el('p', '\n______________________\nStudent\n\n______________________\nIn-Charge', 'center'));
+  box.innerHTML = dtrForm(month, rows, name, today);
   return box;
 }
 
@@ -82,20 +74,24 @@ async function build() {
     const d = el('div', '', 'entry'); d.append(el('h3', head), el('p', body)); return d;
   }));
   write('Daily Journal', entries.filter(e => e.kind === 'journal').map(e => [nice(e.day), e.body]));
-  write('Weekly Accomplishments', entries.filter(e => e.kind === 'weekly').map(e => [`Week of ${nice(e.day)}`, e.body]));
-  const { data: shots } = await range('journal_photos', 'day');
-  if (shots?.length) {
+  // each week prints its text, then that week's photos
+  const shots = ok(await range('journal_photos', 'day'));
+  const week = day => { const d = new Date(`${day}T00:00Z`); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10); };
+  const notes = new Map(entries.filter(e => e.kind === 'weekly').map(e => [week(e.day), e.body]));
+  const weeks = [...new Set([...notes.keys(), ...shots.map(p => week(p.day))])].sort();
+  const weekly = section('Weekly Accomplishments', ...(weeks.length ? [] : [el('p', 'No records.')]));
+  for (const w of weeks) {
+    const head = el('div', '', 'entry'); head.append(el('h3', `Week of ${nice(w)}`), el('p', notes.get(w) || ''));
+    weekly.append(head);
+    const mine = shots.filter(p => week(p.day) === w);
+    if (!mine.length) continue;
     const grid = el('div', '', 'photos');
-    for (const p of [...shots].sort((a, b) => b.highlight - a.highlight)) {
+    for (const p of mine) {
       const fig = el('figure');
       fig.append(Object.assign(el('img'), { src: p.photo, alt: 'Journal photo' }), el('figcaption', `${p.highlight ? '★ ' : ''}${nice(p.day)} ${p.caption || ''}`));
       grid.append(fig);
     }
-    section('Journal Documentation', grid);
-    titles.splice(titles.indexOf('Meetings'), 0, 'Journal Documentation');
-    const toc = $('book').querySelectorAll('section')[1];
-    toc.querySelectorAll('p').forEach(p => p.remove());
-    toc.append(...titles.map((t, i) => el('p', `${i + 1}. ${t}`)));
+    weekly.append(grid);
   }
   write('Meetings', meetings.map(x => [`${nice(x.day)}: ${x.title}`, x.notes || '']));
   write('Performance Evaluation', grades.map(g => [`${monthName(g.month.slice(0, 7))}: ${g.rating} of 5`, g.remarks || '']));
@@ -135,4 +131,5 @@ else {
   }
   $('build').onclick = e => guard(e.currentTarget, build);
   $('printBook').onclick = () => print();
+  if (me.role === 'student') $('build').click(); // show the print preview right away
 }

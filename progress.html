@@ -1,0 +1,95 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><style>@view-transition{navigation:auto}@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style><meta name="viewport" content="width=device-width, initial-scale=1"><title>Student progress | CTU San Fernando - Extension Campus</title>
+<link rel="stylesheet" href="css/style.css">
+<style>#find{width:100%}#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
+.flip{perspective:1000px;cursor:pointer;border-radius:16px}
+.flip-in{display:grid;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.7,.3,1.2)}
+.flip.on .flip-in{transform:rotateY(180deg)}
+.face{grid-area:1/1;min-width:0;min-height:260px;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:18px;border:1px solid var(--color-border);border-top:5px solid #c7821a;border-radius:16px;background:var(--color-surface);backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow-wrap:anywhere}
+.front{align-items:center;text-align:center}.back{transform:rotateY(180deg)}
+.face img{width:104px;height:104px;border-radius:50%;object-fit:cover;border:3px solid #6b1422}
+.face h3,.face p{margin:0}
+.track{height:8px;border-radius:9px;background:#8884;overflow:hidden}.track i{display:block;height:100%;background:#c7821a}
+@media (prefers-reduced-motion:reduce){.flip-in{transition:none}}</style><link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/vibrant.css">
+</head>
+<body><main class="wide">
+<div class="card"><h2>Student progress</h2><input id="find" class="ojt-input" type="search" placeholder="Search name, ID or major" aria-label="Search students"><p id="msg" role="status">Loading…</p></div>
+<div id="list"></div></main>
+<script type="module" async blocking="render" src="js/shell.js"></script>
+<script type="module">
+import { supabase } from './js/supabase-client.js';
+import { $, say, getProfile } from './js/auth.js';
+import './js/doodles.js';
+
+const me = await getProfile();
+if (me?.role !== 'instructor') { location.replace(me ? 'student.html' : 'login.html'); throw new Error('Coordinators only'); }
+const REQUIRED = 1800;
+const min = t => +t.slice(0, 2) * 60 + +t.slice(3, 5);
+const worked = r => [[r.am_in, r.am_out], [r.pm_in, r.pm_out]].reduce((s, [i, o]) => s + (i && o ? min(o) - min(i) : 0), 0) / 60;
+const make = (tag, text = '', cls = '') => Object.assign(document.createElement(tag), { textContent: text, className: cls });
+let students = [], open = null, shown = '';
+
+// Supabase returns at most 1000 rows per request, so read in pages
+async function all(query) {
+  const rows = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await query().range(from, from + 999);
+    if (error) throw error;
+    rows.push(...data);
+    if (data.length < 1000) return rows;
+  }
+}
+function flipCard(s) {
+  const pct = Math.min(100, s.hours / REQUIRED * 100), card = make('div', '', 'flip'), inner = make('div', '', 'flip-in');
+  const front = make('div', '', 'face front'), back = make('div', '', 'face back'), img = make('img'), track = make('div', '', 'track'), bar = make('i');
+  img.src = s.avatar || 'images/doodle-badge.png'; img.alt = '';
+  front.append(img, make('h3', s.full_name), make('p', `ID ${s.student_id}`));
+  bar.style.width = `${pct}%`; track.append(bar);
+  const status = s.hours >= REQUIRED ? 'Completed' : s.last ? `In progress · last record ${s.last}` : 'Not started';
+  back.append(make('h3', s.full_name), make('p', `${s.student_id} · ${s.major}`), track,
+    make('p', `${s.hours.toFixed(1)} of ${REQUIRED} hours (${pct.toFixed(1)}%)`), make('p', `${Math.max(0, REQUIRED - s.hours).toFixed(1)} hours left`), make('p', status));
+  inner.append(front, back); card.append(inner);
+  card.dataset.id = s.id; card.tabIndex = 0; card.setAttribute('role', 'button');
+  const turn = () => { open = open === s.id ? null : s.id; mark(); };
+  card.onclick = turn;
+  card.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); turn(); } };
+  return card;
+}
+function mark() {
+  for (const card of $('list').children) {
+    const on = card.dataset.id === String(open), [front, back] = card.firstChild.children;
+    card.classList.toggle('on', on); card.setAttribute('aria-pressed', on);
+    front.setAttribute('aria-hidden', on); back.setAttribute('aria-hidden', !on);
+  }
+}
+function draw() {
+  const q = $('find').value.trim().toLowerCase();
+  const list = students.filter(s => `${s.full_name} ${s.student_id} ${s.major}`.toLowerCase().includes(q));
+  const next = JSON.stringify(list);
+  if (next === shown) return; // keeps the flipped card and keyboard focus during refreshes
+  shown = next;
+  $('list').replaceChildren(...list.map(flipCard));
+  mark();
+}
+let busy = false;
+async function load() {
+  if (busy) return;
+  busy = true;
+  try {
+    const [people, records, extras] = await Promise.all([
+      all(() => supabase.from('profiles').select('id,full_name,student_id,major').eq('role', 'student').order('full_name').order('id')),
+      all(() => supabase.from('dtr').select('student,day,am_in,am_out,pm_in,pm_out').order('student').order('day')),
+      all(() => supabase.from('profile_extras').select('id,avatar').order('id'))]);
+    students = people.map(p => {
+      const mine = records.filter(r => r.student === p.id);
+      return { ...p, avatar: extras.find(x => x.id === p.id)?.avatar, hours: mine.reduce((s, r) => s + worked(r), 0), last: mine.at(-1)?.day };
+    });
+    draw();
+    say(`${students.length} student(s). Tap a card to flip it. Updated ${new Date().toLocaleTimeString('en-PH')}.`, true);
+  } catch (e) { console.error(e); say('Could not load. Retrying shortly.'); }
+  busy = false;
+}
+$('find').oninput = draw;
+supabase.channel('progress').on('postgres_changes', { event: '*', schema: 'public', table: 'dtr' }, load).subscribe();
+setInterval(load, 20000); // backup in case live updates are off for this table
+load();
+</script></body></html>

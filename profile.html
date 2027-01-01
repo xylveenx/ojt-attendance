@@ -1,10 +1,11 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><style>@view-transition{navigation:auto}@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My profile | CTU San Fernando - Extension Campus</title>
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/vibrant.css">
 </head>
 <body data-bg-mode="ambient">
 <main>
@@ -26,7 +27,7 @@
   <p id="msg" role="status"></p>
 </form>
 </main>
-<script type="module" src="js/shell.js"></script>
+<script type="module" async blocking="render" src="js/shell.js"></script>
 <script type="module" src="js/profile.js"></script>
 </body>
 </html>

@@ -93,6 +93,12 @@ dialog::backdrop{background:#140a08bf}dialog button{width:100%}
 .ojt-header h1{font-size:1.05rem}
 .card>.ojt-btn,.card>button,form>button{width:100%}
 .card:has(#history){max-height:none}
+.card:has(#history) thead{display:none}
+.card:has(#history) :is(table,tbody,tr,td){display:block;width:100%}
+.card:has(#history) tr{margin-bottom:10px;border:1px solid var(--color-border);border-radius:8px}
+.card:has(#history) .ojt-table td{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;white-space:normal}
+#history td::before{font-weight:600;color:var(--color-text-muted)}
+#history td:nth-child(1)::before{content:'Date'}#history td:nth-child(2)::before{content:'In (AM / PM)'}#history td:nth-child(3)::before{content:'Out (AM / PM)'}#history td:nth-child(4)::before{content:'Hours'}#history td:nth-child(5)::before{content:'Note and proof'}
 }
 /* The header already has Log out, and the menu replaces "Back to portal" */
 #back,main #logout,p:has(>#back){display:none!important}
@@ -128,6 +134,8 @@ button,input,select,textarea{font-family:Inter,system-ui,sans-serif}
 :root[data-theme=dark]{--color-bg:#0d0e12;--color-surface:#15171e;--color-surface-alt:#1c1f28;--color-border:#ffffff14;--color-primary:#c81e3a;--color-primary-hover:#e11d48;--color-accent:#f59e0b;--color-text:#f3f4f6;--color-text-muted:#a7adba;--link:#fda4af;--head:#15171ecc}
 body{font-family:Inter,system-ui,sans-serif}h1,h2,h3,.disp,.stats strong{font-family:'Plus Jakarta Sans',Inter,sans-serif}
 .stats strong,table,#history,.clock{font-variant-numeric:tabular-nums}
+body:has(.ojt-app) .park{filter:blur(4px);opacity:.45;inset:-10px}
+body:has(.ojt-app) .park::after{opacity:1;background:radial-gradient(ellipse at 50% 30%,#0000 20%,var(--color-bg) 95%)}
 .ojt-app main{background:none}
 .ojt-header{backdrop-filter:blur(14px);border-bottom:1px solid var(--color-border)}
 .ojt-header-brand img{border-radius:50%;box-shadow:0 0 0 2px #fbbf24,0 0 14px #f59e0b66}
@@ -167,3 +175,92 @@ main .row:has([data-view]){gap:4px;flex-wrap:wrap}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}}@keyframes slide{from{transform:translateX(-10px);opacity:.4}}@keyframes pulse{50%{box-shadow:0 0 0 6px #e11d4800}0%{box-shadow:0 0 0 0 #e11d48aa}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .li-file-text{--i:url(https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/icons/file-text.svg)}
+#users{align-items:start}
+.face summary{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;cursor:pointer;list-style:none}
+.face summary::-webkit-details-marker{display:none}
+.face-pic{display:grid;place-items:center;width:88px;height:88px;border-radius:50%;object-fit:cover;font:700 2rem Inter,sans-serif;background:#c81e3a;color:#fff;box-shadow:0 0 0 2px #fbbf24}
+
+/* Menu fix: the tap-outside layer must never take a place in the page layout */
+.nx-scrim{display:none}
+@media(max-width:999px){.ojt-nav.nx-open~.nx-scrim{display:block;position:fixed;inset:0;z-index:39;background:#0009}}
+@media(min-width:1000px) and (max-height:820px){.ojt-nav-btn,.nx-sidehead{min-height:38px;padding-top:4px;padding-bottom:4px}}
+
+/* Maroon and gold design, all roles. Screen only, so printing is unchanged */
+@media screen{
+:root,:root[data-theme=light]{--color-bg:#faf6f1;--color-surface:#fff;--color-surface-alt:#f4ebe1;--color-border:#7a102833;--color-primary:#7a1028;--color-primary-hover:#98162f;--color-accent:#b7851f;--color-text:#231418;--color-text-muted:#6b565b;--link:#7a1028}
+:root[data-theme=dark]{--color-bg:#140a0d;--color-surface:#211115;--color-surface-alt:#2d181d;--color-border:#e8b84b33;--color-primary:#8e1b32;--color-primary-hover:#a8233e;--color-accent:#e8b84b;--color-text:#f7eee9;--color-text-muted:#c6adb1;--link:#f2c766}
+.ojt-header{border-bottom:2px solid var(--color-accent)}
+.ojt-panel,.ojt-home-card,.stats .card,.card{border:1px solid var(--color-border);border-radius:12px;box-shadow:none}
+.stats .card,.stats .card:nth-child(n){--t:var(--color-accent);background:var(--color-surface)}
+.ojt-home-card,.ojt-home-card[data-k]{--t:var(--color-accent)}
+.ojt-home-card[data-k=dtr],.hi-strip,[data-view][aria-pressed=true],#printBtn,#journalList>.card>:first-child{background:#7a1028;color:#fff;box-shadow:none;text-shadow:none}
+.ojt-nav-btn.active::before{background:var(--color-accent);box-shadow:none}
+.ojt-btn{border-radius:8px}
+.ojt-input,.ojt-select{border-radius:8px}
+.ojt-input:focus,.ojt-select:focus{border-color:var(--color-accent);box-shadow:0 0 0 3px #e8b84b55}
+.face-pic{background:#7a1028;box-shadow:0 0 0 2px var(--color-accent)}
+}
+
+/* Admin: photo tiles that flip into an ID card */
+@media screen{
+button.idtile{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;margin:0;background:var(--color-surface);color:var(--color-text);font:inherit;cursor:pointer;transition:transform .2s,border-color .2s}
+button.idtile:hover,button.idtile:focus-visible{transform:translateY(-3px);border-color:var(--color-accent)}
+dialog.iddlg{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:16px;border:0;background:transparent;overflow:hidden;perspective:1400px}
+dialog.iddlg[open]{display:grid;place-items:center}
+dialog.iddlg::backdrop{background:#0b0406cc}
+.idwrap{position:relative;width:min(360px,100%);height:min(560px,calc(100dvh - 32px));transform-style:preserve-3d;transform:rotateY(180deg)}
+.idfront,.idcard{position:absolute;inset:0;border-radius:18px;border:1px solid var(--color-accent);background:var(--color-surface);color:var(--color-text);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.idfront{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;font-size:1.3rem}
+.idfront .face-pic{width:150px;height:150px}
+.idcard{transform:rotateY(180deg);overflow-y:auto;display:flex;flex-direction:column}
+.idwrap.done,.done .idcard{transform:none}
+.done .idfront{display:none}
+.idhead{flex:none;display:flex;gap:14px;height:100px;padding:18px 56px 0 20px;background:#7a1028;color:#fff;border:0;border-bottom:34px solid #e8b84b;box-sizing:content-box}
+.idhead .face-pic{flex:none;width:112px;height:112px;border:5px solid var(--color-surface);box-shadow:none;background:#98162f}
+.idschool{display:flex;flex-direction:column;gap:2px;padding-top:16px;line-height:1.3}
+.idschool small{opacity:.85}
+.idwho{padding:8px 20px 0}
+.idwho h2{margin:0;font-size:1.3rem;overflow-wrap:anywhere}
+.idwho p{margin:2px 0 0;color:var(--link);font-weight:600}
+.idinfo{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:14px 20px}
+.idinfo dt{color:var(--link);font-weight:600}
+.idinfo dd{margin:0;overflow-wrap:anywhere}
+.idactions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding:14px 20px;border-top:6px solid #7a1028}
+.idactions button{width:auto;flex:1 1 auto;margin:0}
+.idclose{position:absolute;top:10px;right:10px;width:36px;height:36px;min-height:0;margin:0;padding:0;border-radius:50%;border:1px solid #fff8;background:#0004;color:#fff;cursor:pointer}
+}
+@media screen{.idinfo{gap:3px 14px;margin:8px 20px;font-size:.92rem}.idactions{padding:8px 16px;gap:6px}.idactions button{min-height:36px;padding:4px 10px}.idhead{height:92px;border-bottom-width:28px}.idhead .face-pic{width:104px;height:104px}}
+
+/* Clean theme and colour-coded labels. Remove the <link> to undo. */
+:root{--color-bg:#F7F8FA;--color-surface:#fff;--color-surface-alt:#F0F2F5;--color-border:#E1E4EA;--color-text:#1F2430;--color-text-muted:#5D6574;
+--c1:#8A1C2C;--c2:#8a5a00;--c3:#9f1d35;--c4:#9A5B00;--c5:#7a4a12;--c6:#6b1422}
+:root[data-theme=dark]{--color-bg:#14161B;--color-surface:#1D2027;--color-surface-alt:#262A33;--color-border:#363B47;--color-text:#ECEEF2;--color-text-muted:#AAB1BF;
+--c1:#F09AA6;--c2:#f0be6b;--c3:#fda4af;--c4:#F0BE6B;--c5:#e8b56a;--c6:#f6d08a}
+body{background:var(--color-bg);color:var(--color-text)}
+.card{border-color:var(--color-border);border-radius:12px;box-shadow:none}
+.ojt-home-card,.tbl-wrap{border-radius:12px;box-shadow:none}
+input:not([type=radio],[type=checkbox]),select,textarea{background:var(--color-surface);border:1px solid var(--color-border);border-radius:8px}
+label{--lc:var(--c1);color:var(--lc)}
+label:nth-of-type(6n+2){--lc:var(--c2)}label:nth-of-type(6n+3){--lc:var(--c3)}label:nth-of-type(6n+4){--lc:var(--c4)}
+label:nth-of-type(6n+5){--lc:var(--c5)}label:nth-of-type(6n){--lc:var(--c6)}
+label :is(input,select,textarea){color:var(--color-text);border-left:4px solid var(--lc)!important}
+label.choice{color:var(--color-text)}
+.ojt-nav-links>*{border-left-color:var(--c1)}
+.ojt-nav-links>:nth-child(6n+2){border-left-color:var(--c2)}.ojt-nav-links>:nth-child(6n+3){border-left-color:var(--c3)}
+.ojt-nav-links>:nth-child(6n+4){border-left-color:var(--c4)}.ojt-nav-links>:nth-child(6n+5){border-left-color:var(--c5)}.ojt-nav-links>:nth-child(6n){border-left-color:var(--c6)}
+.home-grid>:nth-child(n+2){border-top:4px solid var(--c2)}.home-grid>:nth-child(3n){border-top-color:var(--c3)}.home-grid>:nth-child(3n+4){border-top-color:var(--c4)}
+dt:nth-of-type(3n+1){color:var(--c1)}dt:nth-of-type(3n+2){color:var(--c2)}dt:nth-of-type(3n){color:var(--c3)}
+
+/* Let the park scene show: the page colour stays on html, the body must be clear */
+@media screen{
+  body{background:transparent}
+  body:has(>#bg3d) main{text-shadow:none}
+  body:has(>#bg3d) main>:is(h1,h2,h3){text-shadow:0 1px 6px var(--color-bg)}
+}
+@media screen{body:has(>#bg3d) main>:is(.card,.ojt-panel:not(.idtile)){background:color-mix(in srgb,var(--color-surface) 78%,transparent)!important;backdrop-filter:blur(6px)}}
+
+/* Side menu stays pinned from under the header to the bottom of the screen, on every page and role */
+@media screen and (min-width:1000px){
+  .ojt-app:has(.ojt-nav) .ojt-nav{position:fixed;top:67px;bottom:0;left:0;width:250px;height:auto;align-self:stretch;box-sizing:border-box}
+  .ojt-app:has(.ojt-nav) main{grid-column:2;grid-row:2}
+}

@@ -1,6 +1,6 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="css/style.css"><title>Interns | CTU San Fernando - Extension Campus</title></head><body data-bg-mode="ambient">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><style>@view-transition{navigation:auto}@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="css/style.css"><title>Interns | CTU San Fernando - Extension Campus</title><link rel="stylesheet" href="css/vibrant.css">
+</head><body data-bg-mode="ambient">
 <main class="wide">
-<a id="toDash" class="ojt-btn ojt-btn-outline" style="display:inline-block;text-decoration:none" href="instructor.html" hidden>← Back to dashboard</a>
 <p id="msg" role="alert"></p>
 <div id="place"></div>
 <div id="home">
@@ -10,11 +10,12 @@
     <div class="stats" id="stats" style="margin-top:12px"></div>
   </div>
   <div id="presence"></div>
+  <div id="ratings"></div>
   <h2 id="title">Interns</h2>
   <div id="days"></div>
 </div>
 </main>
-<script type="module" src="js/shell.js"></script>
+<script type="module" async blocking="render" src="js/shell.js"></script>
 <script type="module">
 import { supabase } from './js/supabase-client.js';
 import { table, pill } from './js/table.js';
@@ -28,7 +29,6 @@ const me = await getProfile();
 if (!me) location.replace('login.html');
 else if (me.role === 'student') location.replace('student.html');
 const boss = me?.role === 'instructor';
-$('toDash').hidden = !boss;
 $('title').textContent = boss ? 'Placements and flagged days' : 'Intern attendance';
 
 const hm = t => t ? `${+t.slice(0, 2) % 12 || 12}:${t.slice(3, 5)} ${+t.slice(0, 2) < 12 ? 'AM' : 'PM'}` : '--';
@@ -98,5 +98,6 @@ async function load() {
 if (me) load();
 if (boss) $('place').before($('presence'));
 if (boss || me?.role === 'supervisor') part('presence', 'presenceCard', $('presence'), !boss);
+if (boss || me?.role === 'supervisor') part('ratings', 'ratingsCard', $('ratings'), !boss);
 if (me?.role === 'supervisor') part('workplace', 'workplaceCard', $('place'));
 </script></body></html>

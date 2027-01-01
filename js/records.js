@@ -1,5 +1,7 @@
 import { supabase } from './supabase-client.js';
 import { $, say, guard, fail, getProfile, home, logout } from './auth.js';
+import { dtrForm } from './dtr.js';
+import { swr } from './cache.js';
 
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila' }).format(new Date());
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
@@ -9,16 +11,19 @@ const boss = me?.role === 'instructor';
 const who = () => boss ? people.find(p => p.id === $('student').value) : me;
 const ok = ({ data, error }) => { if (error) { console.error(error); throw fail(`Database error: ${error.message}`); } return data; };
 
+let latest = 0;
 async function load() {
+  const turn = ++latest;
   const m = $('month').value, p = who();
   if (!m) return;
   const [y, n] = m.split('-').map(Number);
   const between = (t, col) => supabase.from(t).select('*').gte(col, `${m}-01`).lte(col, `${m}-${new Date(y, n, 0).getDate()}`).order(col);
   const mine = (t, col) => p ? between(t, col).eq('student', p.id) : { data: [] };
-  const [dtr, entries, meetings, evaluations] = (await Promise.all([
-    mine('dtr', 'day'), mine('entries', 'day'), between('meetings', 'day'), mine('evaluations', 'month')])).map(ok);
-  data = { dtr, entries, meetings, evaluations };
-  render();
+  await swr(`records:${me.id}:${p?.id}:${m}`, async () => {
+    const [dtr, entries, meetings, evaluations] = (await Promise.all([
+      mine('dtr', 'day'), mine('entries', 'day'), between('meetings', 'day'), mine('evaluations', 'month')])).map(ok);
+    return { dtr, entries, meetings, evaluations };
+  }, found => { if (turn === latest) { data = found; render(); } });
 }
 function list(id, rows) {
   $(id).replaceChildren(...(rows.length ? rows : [['No records for this month.', '']]).map(([title, text]) => {
@@ -27,29 +32,8 @@ function list(id, rows) {
     d.append(b, t); return d;
   }));
 }
-const hm = t => t ? `${(+t.slice(0, 2) % 12) || 12}:${t.slice(3, 5)}` : '';
-const min = t => +t.slice(0, 2) * 60 + +t.slice(3, 5);
-const short = (i, o, from, to) => i && o ? Math.max(0, min(i) - from) + Math.max(0, to - min(o)) : 240;
-
 function sheet() {
-  const p = who(), [y, n] = $('month').value.split('-').map(Number);
-  let total = 0, rows = '';
-  for (let d = 1; d <= 31; d++) {
-    const r = data.dtr.find(x => +x.day.slice(8) === d) || {};
-    let u = 0;
-    if (r.day && r.day < today && new Date(y, n - 1, d).getDay()) u = short(r.am_in, r.am_out, 480, 720) + short(r.pm_in, r.pm_out, 780, 1020);
-    total += u;
-    rows += `<tr><td>${d}</td><td>${hm(r.am_in)}</td><td>${hm(r.am_out)}</td><td>${hm(r.pm_in)}</td><td>${hm(r.pm_out)}</td><td>${u ? Math.floor(u / 60) : ''}</td><td>${u ? u % 60 : ''}</td></tr>`;
-  }
-  const month = new Date(y, n - 1).toLocaleString('en-PH', { month: 'long' });
-  return `<div class="form"><i>Civil Service Form No. 48</i><h3>DAILY TIME RECORD</h3><div class="c">-----o0o-----</div>
-<div class="name">${esc(p?.full_name)}</div><div class="c"><b>(Name)</b></div>
-<p>For the month of <u>${month}</u>, <u>${y}</u><br>Official hours of arrival and departure<br>Regular Days <u>8:00-12:00, 1:00-5:00</u><br>Saturdays <u>&emsp;&emsp;&emsp;&emsp;</u></p>
-<table><tr><th rowspan="2">Days</th><th colspan="2">A.M.</th><th colspan="2">P.M.</th><th colspan="2">UNDER TIME</th></tr>
-<tr><th>Arrival</th><th>Depar-<br>ture</th><th>Arrival</th><th>Depar-<br>ture</th><th>Hours</th><th>Minutes</th></tr>${rows}
-<tr class="total"><th colspan="5">TOTAL</th><td>${Math.floor(total / 60) || ''}</td><td>${total % 60 || ''}</td></tr></table>
-<p><i>I CERTIFY on my honor that the above is a true and correct report of the hours of work performed, record of which was made daily at the time of arrival and departure from office.</i></p>
-<div class="sign"></div><div class="sign"></div><div class="r"><b><i>In-Charge</i></b></div><div class="c">(See Instructions on back)</div></div>`;
+  return dtrForm($('month').value, data.dtr, who()?.full_name, today);
 }
 function fill() {
   for (const k of ['journal', 'weekly']) if ($(`${k}Body`)) $(`${k}Body`).value = data.entries.find(e => e.kind === k && e.day === $(`${k}Day`).value)?.body || '';
